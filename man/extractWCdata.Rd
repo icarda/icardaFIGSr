@@ -4,7 +4,7 @@
 \alias{extractWCdata}
 \title{Extract Historical Climate Data from WorldClim 2.1}
 \usage{
-extractWCdata(sites, long, lat, var, res = 2.5)
+extractWCdata(sites, long, lat, var, res = 2.5, path = NULL)
 }
 \arguments{
 \item{sites}{A \code{data.frame} containing the coordinates of the target locations.}
@@ -19,6 +19,12 @@ extractWCdata(sites, long, lat, var, res = 2.5)
 
 \item{res}{Numeric. Spatial resolution in minutes of a degree.
 Options are 0.5, 2.5, 5, or 10. Default is 2.5.}
+
+\item{path}{Character. Folder where WorldClim files are downloaded (and reused
+if already present); files are stored in its \code{climate/} subfolder, as done
+by \code{geodata::worldclim_global}. If \code{NULL} (default), in an interactive session you are
+asked whether to use the working directory; otherwise \code{tempdir()} is used,
+and the files are deleted at the end of the R session.}
 }
 \value{
 A \code{data.frame} merging the original \code{sites} data
@@ -43,7 +49,8 @@ my_sites <- data.frame(
 )
 
 # Extract bioclimatic variables
-clim_data <- extractWCdata(my_sites, long = "lon", lat = "lat", var = "bio")
+clim_data <- extractWCdata(my_sites, long = "lon", lat = "lat", var = "bio",
+                           path = tempdir())
 }
 }
 \author{

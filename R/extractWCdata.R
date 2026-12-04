@@ -11,6 +11,11 @@
 #' \code{'vapr'}, or \code{'wind'}.
 #' @param res Numeric. Spatial resolution in minutes of a degree.
 #' Options are 0.5, 2.5, 5, or 10. Default is 2.5.
+#' @param path Character. Folder where WorldClim files are downloaded (and reused
+#'  if already present); files are stored in its \code{climate/} subfolder, as done
+#'  by \code{geodata::worldclim_global}. If \code{NULL} (default), in an interactive session you are
+#'  asked whether to use the working directory; otherwise \code{tempdir()} is used,
+#'  and the files are deleted at the end of the R session.
 #' @return A \code{data.frame} merging the original \code{sites} data
 #'  with the extracted climatic variables.
 #' @details The function uses the [geodata](https://cran.r-project.org/package=geodata)
@@ -27,18 +32,21 @@
 #' )
 #'
 #' # Extract bioclimatic variables
-#' clim_data <- extractWCdata(my_sites, long = "lon", lat = "lat", var = "bio")
+#' clim_data <- extractWCdata(my_sites, long = "lon", lat = "lat", var = "bio",
+#'                            path = tempdir())
 #' }
 #' @name extractWCdata
 #' @importFrom terra vect rast extract
 #' @importFrom geodata worldclim_global
+#' @importFrom utils askYesNo
 #' @export
 
-extractWCdata <- function(sites, long, lat, var, res = 2.5) {
+extractWCdata <- function(sites, long, lat, var, res = 2.5, path = NULL) {
 
-  # Increase timeout for large downloads
-  options(timeout = max(600, getOption("timeout")))
-  
+  # Increase timeout for large downloads (restored on exit)
+  old <- options(timeout = max(600, getOption("timeout")))
+  on.exit(options(old), add = TRUE)
+
   # Basic validation
   if (!is.data.frame(sites) || !all(c(long, lat) %in% colnames(sites))) {
     stop("Sites must be a data frame with '", long, "' and '", lat, "' columns")
@@ -50,13 +58,41 @@ extractWCdata <- function(sites, long, lat, var, res = 2.5) {
     stop("Resolution must be one of: 0.5, 2.5, 5, or 10.")
   }
 
+  # Resolve download folder
+  if (is.null(path)) {
+    use_wd <- if (interactive()) {
+      utils::askYesNo(
+        paste0("Save WorldClim files in the working directory (", getwd(), ")",
+               " so they can be reused in later sessions?"),
+        default = TRUE
+      )
+    } else FALSE
+
+    if (isTRUE(use_wd)) {
+      path <- getwd()
+    } else {
+      path <- tempdir()
+      message("WorldClim files will be stored in a temporary folder (", path,
+              ") and deleted at the end of the session. ",
+              "Use `path` to keep them.")
+    }
+  } else {
+    if (!is.character(path) || length(path) != 1 || is.na(path) || !nzchar(path)) {
+      stop("'path' must be a single folder path, e.g. path = getwd().")
+    }
+    if (file.exists(path) && !dir.exists(path)) stop("'path' points to a file, not a folder.")
+    if (!dir.exists(path) && !dir.create(path, recursive = TRUE)) {
+      stop("Could not create folder '", path, "'.")
+    }
+  }
+
   # Convert to SpatVector once
   pts_spatial <- terra::vect(as.data.frame(sites), geom = c(long, lat), crs = "EPSG:4326")
 
   # Download and stack rasters
   clim_list <- lapply(var, function(v) {
     tryCatch(
-      geodata::worldclim_global(var = v, res = res, path = getwd()),
+      geodata::worldclim_global(var = v, res = res, path = path),
       error = function(e) { 
         warning("Failed to download variable: ", v)
         return(NULL)
