@@ -72,7 +72,7 @@ reference:
       contents:
         - splitData
         - tuneTrain
-        - make_prediction
+        - makePrediction
         - getMetrics
         - getMetricsPCA
         - modelingSummary

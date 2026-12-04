@@ -1,16 +1,21 @@
 #' @title Make Predictions
-#' @description `make_prediction` makes predictions.
+#' @description `makePrediction` makes predictions.
 #'  It returns a list containing a data frame of predictions or class probabilities, and corresponding plots.
 #' @param newdata A data frame. The test dataset.
 #' @param y The name of the target variable.
-#' @param positive The positive class for the target variable if `y` is a factor.
-#'  Default: `NULL`.
+#' @param positive The positive class for the target variable if `y` is a factor,
+#'  given as one of the original levels of `y` (e.g. `"R"`).
+#'  When supplied with `auc = TRUE`, a single One-vs-Rest ROC curve is computed
+#'  for this class against all other classes combined. Default: `NULL`.
 #' @param model A model object. The trained model returned by `caret::train`.
 #' @param scale A logical value. If `TRUE`, scales the variable importance values to between 0-100.
 #'  Default: `FALSE`.
 #' @param auc A logical value.
-#'  If `TRUE`, calculates the area under the ROC curve (AUC) for classification models.
-#'  Default: `FALSE`.
+#'  If `TRUE`, calculates the area under the ROC curve (AUC) for classification models:
+#'  One-vs-Rest ROC curves for `positive` if it is given, otherwise for every class
+#'  (for a binary target, a single curve for the first level of `y`),
+#'  plus the overall multiclass AUC of Hand & Till (2001) (`AUC_HandTill`), which is
+#'  not affected by class imbalance. Default: `FALSE`.
 #' @return A list containing predictions, class probabilities, and corresponding plots.
 #'
 #' - For classification models, class probabilities and ROC curves are included.
@@ -25,19 +30,19 @@
 #'   data("septoriaDurumWC")
 #'   knn.mod <- caret::train(ST_S ~ ., data = septoriaDurumWC, method = "knn")
 #'   testdata <- septoriaDurumWC
-#'   knn.pred <- make_prediction(newdata = testdata, y = "ST_S", positive = "R", model = knn.mod)
+#'   knn.pred <- makePrediction(newdata = testdata, y = "ST_S", positive = "R", model = knn.mod)
 #'   print(knn.pred)
 #'
 #'   # Example with SVM and ROC curve
 #'   svm.mod <- caret::train(ST_S ~ ., data = septoriaDurumWC, method = "svmLinear2",
 #'    metric = "Accuracy")
 #'   testdata <- septoriaDurumWC
-#'   svm.pred <- make_prediction(newdata = testdata, y = "ST_S", positive = "R", model = svm.mod,
+#'   svm.pred <- makePrediction(newdata = testdata, y = "ST_S", positive = "R", model = svm.mod,
 #'    auc = TRUE)
 #'   print(svm.pred)
 #' }
 #' @seealso \code{\link[caret]{predict.train}}
-#' @name make_prediction
+#' @name makePrediction
 #' @importFrom caret predict.train
 #' @importFrom utils stack
 #' @importFrom stats reorder
@@ -45,76 +50,107 @@
 #' @importFrom plotROC geom_roc style_roc calc_auc
 #' @export
 
-make_prediction <- function(newdata, y, positive = NULL, model, scale = FALSE, auc = FALSE) {
+makePrediction <- function(newdata, y, positive = NULL, model, scale = FALSE, auc = FALSE) {
+  
   # Validate inputs
-  if (missing(newdata) || !is.data.frame(newdata)) {
-    stop("'newdata' must be a data frame.")
-  }
-  if (missing(y) || !is.character(y)) {
-    stop("'y' must be a character string specifying the target variable.")
-  }
-  if (missing(model)) {
-    stop("Please provide a trained model in 'model'.")
-  }
+  if (missing(newdata) || !is.data.frame(newdata)) stop("'newdata' must be a data frame.")
+  if (missing(y) || !is.character(y)) stop("'y' must be a character string for target variable.")
+  if (missing(model)) stop("Please provide a trained model.")
+  if (!y %in% names(newdata)) stop("Target '", y, "' not found in newdata.")
   
   yvec <- newdata[[y]]
   
-  # Classification case
+  # --- CLASSIFICATION CASE ---
   if (is.factor(yvec)) {
-      prob.mod <- as.data.frame(caret::predict.train(model, newdata, type = "prob"))
-      roc_curves <- list()
-      auc_values <- list()
-      
-      if (auc) {
-        for (class_name in colnames(prob.mod)) {
-          roc_obj <- pROC::roc(
-            yvec,
-            prob.mod[[class_name]],
-            levels = rev(levels(yvec)),
-            direction = "<"
-          )
-          auc_values[[class_name]] <- round(pROC::auc(roc_obj), 4)
-          roc_curves[[class_name]] <- pROC::ggroc(roc_obj) +
-            ggplot2::labs(title = paste("ROC Curve for", class_name, "AUC:", auc_values[[class_name]])) +
-            ggplot2::theme_minimal()
+    # Harmonize levels (e.g., "1" -> "X1") to match how the model was trained
+    orig_levels <- levels(yvec)
+    valid_levels <- make.names(orig_levels)
+    name_map <- setNames(orig_levels, valid_levels) # For mapping back in plots
+    
+    newdata_clean <- newdata
+    levels(newdata_clean[[y]]) <- valid_levels
+    yvec_clean <- newdata_clean[[y]]
+    
+    # Generate probabilities
+    prob_mod <- as.data.frame(stats::predict(model, newdata_clean, type = "prob"))
+    # Column names follow the levels the model was trained on (raw or make.names()-ed);
+    # harmonize them so they always match valid_levels
+    colnames(prob_mod) <- make.names(colnames(prob_mod))
+    
+    res <- list(ClassProbabilities = prob_mod)
+    
+    # ROC and AUC Calculation
+    if (auc) {
+      # Classes to evaluate: the positive class only, or every class
+      if (!is.null(positive)) {
+        if (!positive %in% orig_levels) {
+          stop("'positive' must be one of the levels of '", y, "': ",
+               paste(orig_levels, collapse = ", "))
         }
+        target_classes <- valid_levels[match(positive, orig_levels)]
+      } else if (length(valid_levels) == 2) {
+        # Binary: both One-vs-Rest curves are mirror images with the same AUC,
+        # so keep only the first level (caret's default event class)
+        target_classes <- valid_levels[1]
+      } else {
+        target_classes <- valid_levels
       }
+
+      # One-vs-Rest ROC: each target class against all other classes combined
+      roc_list <- lapply(target_classes, function(cl) {
+        disp_name <- paste(name_map[[cl]], "vs Rest")
+        is_cl <- factor(ifelse(yvec_clean == cl, "class", "rest"),
+                        levels = c("rest", "class"))
+        roc_obj <- pROC::roc(response = is_cl, predictor = prob_mod[[cl]],
+                             levels = c("rest", "class"), direction = "<", quiet = TRUE)
+        auc_val <- round(as.numeric(pROC::auc(roc_obj)), 4)
+        plot_obj <- pROC::ggroc(roc_obj) +
+          ggplot2::theme_minimal() +
+          ggplot2::labs(title = paste("ROC:", disp_name), subtitle = paste("AUC:", auc_val))
+        list(auc = auc_val, plot = plot_obj, name = disp_name)
+      })
+
+      res$AUC <- setNames(lapply(roc_list, `[[`, "auc"), sapply(roc_list, `[[`, "name"))
+      res$ROC_Curves <- setNames(lapply(roc_list, `[[`, "plot"), sapply(roc_list, `[[`, "name"))
+
+      # Overall multiclass AUC (Hand & Till, 2001): mean of pairwise AUCs,
+      # insensitive to class imbalance. Equals the usual AUC for two classes.
+      res$AUC_HandTill <- round(as.numeric(pROC::auc(
+        pROC::multiclass.roc(response = yvec_clean, predictor = prob_mod, quiet = TRUE)
+      )), 4)
+    }
     
-    prob.newdf <- utils::stack(prob.mod)
-    colnames(prob.newdf) <- c("Probability", "Class")
-    prob.plot <- ggplot2::ggplot(prob.newdf, ggplot2::aes(x = Probability, fill = Class, colour = Class)) +
-      ggplot2::geom_histogram(alpha = 0.4, size = 1, position = "identity", binwidth = 0.05) +
+    # Probability Distribution Plot
+    prob_df <- utils::stack(prob_mod)
+    colnames(prob_df) <- c("Probability", "Class")
+    prob_df$Class <- factor(prob_df$Class, levels = names(name_map), labels = name_map)
+    
+    res$ClassProbabilitiesPlot <- ggplot2::ggplot(prob_df, ggplot2::aes(x = Probability, fill = Class, color = Class)) +
+      ggplot2::geom_histogram(alpha = 0.4, position = "identity", binwidth = 0.05) +
       ggplot2::theme_bw() +
-      ggplot2::scale_colour_brewer(palette = "Dark2") +
       ggplot2::scale_fill_brewer(palette = "Dark2") +
-      ggplot2::labs(y = "Count")
+      ggplot2::scale_colour_brewer(palette = "Dark2") +
+      ggplot2::labs(title = "Probability Distribution", y = "Count")
     
-    return(list(
-      ClassProbabilities = prob.mod,
-      ClassProbabilitiesPlot = prob.plot,
-      ROC_Curves = if (auc) roc_curves else NULL,
-      AUC = if (auc) auc_values else NULL
-    ))
+    return(res)
   }
   
-  # Regression case
+  # --- REGRESSION CASE ---
   else if (is.numeric(yvec)) {
+    preds <- stats::predict(model, newdata)
+    res_df <- data.frame(Actual = yvec, Predicted = preds, Residuals = yvec - preds)
     
-      pred.mod <- caret::predict.train(model, newdata, type = "raw")
-      resids <- newdata[[y]] - pred.mod
-      respred.df <- data.frame(Residuals = resids, Predicted = pred.mod)
-      respred.plot <- ggplot2::ggplot(respred.df, ggplot2::aes(x = Predicted, y = Residuals)) +
-        ggplot2::geom_point(color = "blue") +
-        ggplot2::theme_minimal() +
-        ggplot2::labs(title = "Residuals vs Predicted", x = "Predicted", y = "Residuals")
-      return(list(
-        Predictions = pred.mod,
-        ResidualsVsPredictedPlot = respred.plot
-      ))
+    p <- ggplot2::ggplot(res_df, ggplot2::aes(x = Predicted, y = Residuals)) +
+      ggplot2::geom_point(alpha = 0.5, color = "steelblue") +
+      ggplot2::geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+      ggplot2::theme_minimal() +
+      ggplot2::labs(title = "Residuals vs Predicted")
+    
+    return(list(Predictions = preds, ResidualsVsPredictedPlot = p))
   }
   
   else {
-    stop("Unsupported response variable type. 'y' must be numeric or a factor.")
+    stop("Unsupported response type. 'y' must be numeric or factor.")
   }
 }
 
@@ -169,11 +205,11 @@ make_prediction <- function(newdata, y, positive = NULL, model, scale = FALSE, a
 
 varimpPred <- function(newdata, y, positive = NULL, model, scale = FALSE, auc = FALSE, predict = FALSE, type = "prob", ...) {
   # Deprecation message using lifecycle::deprecate_warn()
-  lifecycle::deprecate_warn("2.0.0", "varimpPred()", "make_prediction()",
+  lifecycle::deprecate_warn("2.0.0", "varimpPred()", "makePrediction()",
                             details = paste(
-                              "The new function `make_prediction()` now returns only predictions. Variable importance scores can be extracted from `tuneTrain()` result.",
+                              "The new function `makePrediction()` now returns only predictions. Variable importance scores can be extracted from `tuneTrain()` result.",
                               "To avoid breaking code, `varimpPred()` will still work in this version (2.0.0).",
-                              "However, it is recommended to update your code to use `make_prediction()` to make predictions and `tuneTrain()` to extract variable importance scores."
+                              "However, it is recommended to update your code to use `makePrediction()` to make predictions and `tuneTrain()` to extract variable importance scores."
                             ))
   # Validate inputs
   if (missing(newdata) || !is.data.frame(newdata)) {

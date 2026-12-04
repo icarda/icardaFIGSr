@@ -299,9 +299,9 @@ metrics.all[2,1]
 
 ```
 
-## make_prediction()
+## makePrediction()
 
-`make_prediction()` returns predictions or classes probabilities and corresponding plots.
+`makePrediction()` returns predictions or classes probabilities and corresponding plots.
 
 ```{r}
 # Make prediction for septoriaDurumWC using the previous tuning model knn.ST_S$Tuning
@@ -310,7 +310,7 @@ data("septoriaDurumWC")
 
 septoriaDurumWC <- as.data.frame(septoriaDurumWC)
 
-knn.pred <- make_prediction(newdata = septoriaDurumWC,
+knn.pred <- makePrediction(newdata = septoriaDurumWC,
                                       y='ST_S',
                                       model = knn.ST_S$Tuning,
                                       positive = "R",

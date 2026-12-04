@@ -2,6 +2,7 @@
 
 #' @title Internal function to set up the authentication mode and get credentials for user mode
 #' @description set up the authentication mode: system or user. Id user, it creates a GUI to prompt the user for their username and password
+#' @noRd 
 
 .authenticate <- function(){
   # Identify Authentication Mode: system or user
@@ -59,6 +60,7 @@
 #' @param url The URL for getting the resource data
 #' @param body body for POST requests
 #' @importFrom httr2 oauth_client req_oauth_password request req_body_json req_perform resp_body_json
+#' @noRd
 
 .get_data <- function(url, body = NULL) {
   
