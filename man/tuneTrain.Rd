@@ -18,6 +18,7 @@ tuneTrain(
   summary = multiClassSummary,
   positive = NULL,
   imbalanceMethod = NULL,
+  seed = 1234,
   ...
 )
 }
@@ -52,7 +53,12 @@ Default: \code{NULL}.}
 
 \item{imbalanceMethod}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} Character. Subsampling method ("up" or "down"). Default: \code{NULL}.}
 
-\item{...}{Additional arguments passed to \code{\link[caret]{trainControl}} and \code{\link[caret]{train}}.}
+\item{seed}{Integer. Random seed used for the train/test split and the resampling folds.
+Models trained with the same \code{data}, \code{y}, \code{p}, \code{control},
+\code{number}, \code{repeats} and \code{seed} share the same split and folds,
+so their resampling results can be compared directly. Default: 1234.}
+
+\item{...Additional}{arguments passed to \code{\link[caret]{trainControl}} and \code{\link[caret]{train}}.}
 }
 \value{
 #' @return A \code{list} containing:

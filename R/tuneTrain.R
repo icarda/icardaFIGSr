@@ -21,7 +21,11 @@
 #' @param positive Character. The positive class for binary classification.
 #' Default: \code{NULL}.
 #' @param imbalanceMethod `r lifecycle::badge("experimental")` Character. Subsampling method ("up" or "down"). Default: \code{NULL}.
-#' @param ... Additional arguments passed to \code{\link[caret]{trainControl}} and \code{\link[caret]{train}}.
+#' @param seed Integer. Random seed used for the train/test split and the resampling folds.
+#'  Models trained with the same \code{data}, \code{y}, \code{p}, \code{control},
+#'  \code{number}, \code{repeats} and \code{seed} share the same split and folds,
+#'  so their resampling results can be compared directly. Default: 1234.
+#' @param ...Additional arguments passed to \code{\link[caret]{trainControl}} and \code{\link[caret]{train}}.
 #' 
 #' @return #' @return A \code{list} containing:
 #' \itemize{
@@ -86,7 +90,7 @@
 #'  \code{\link[caret]{train}},
 #'  \code{\link[caret]{predict.train}}
 #' @name tuneTrain
-#' @importFrom caret createDataPartition trainControl train varImp confusionMatrix postResample multiClassSummary
+#' @importFrom caret createDataPartition createFolds createMultiFolds createResample trainControl train varImp confusionMatrix postResample multiClassSummary
 #' @importFrom ggplot2 ggplot aes geom_histogram theme_bw scale_colour_brewer scale_fill_brewer labs facet_wrap geom_point geom_line geom_abline annotate coord_equal geom_smooth
 #' @importFrom pROC roc auc ggroc multiclass.roc
 #' @importFrom stats predict
@@ -105,8 +109,13 @@ tuneTrain <- function(data, y, p = 0.7,
                       process = c("center", "scale"),
                       summary = multiClassSummary,
                       positive = NULL,
-                      imbalanceMethod = NULL, ...) {
-
+                      imbalanceMethod = NULL,
+                      seed = 1234, ...) {
+  
+  # Validate inputs
+  if (!is.data.frame(data)) stop("'data' must be a data frame.")
+  data <- as.data.frame(data)
+  
   # Ensure target variable exists in the dataset
   if (!y %in% names(data)) stop("Error: Target variable '", y, "' not found in the dataset.")
 
@@ -151,7 +160,7 @@ tuneTrain <- function(data, y, p = 0.7,
   }
   
   # Set a seed for reproducibility
-  set.seed(1234)
+  set.seed(seed)
   
   # Determine if classification or regression
   if (is.factor(data[[y]])) {
@@ -173,10 +182,15 @@ tuneTrain <- function(data, y, p = 0.7,
   testx <- data.test[, names(data.test) != y, drop = FALSE]
   testy <- data.test[[y]]
 
+  # Resampling folds created once, so that coarse and refined tuning use the
+  # same folds, and models trained with the same seed can be compared fold by fold
+  folds <- .make_folds(trainy, control, number, repeats)
+
   # Control object for training
   ctrl <- caret::trainControl(method = control,
                         number = number,
                         repeats = repeats,
+                        index = folds,
                         sampling = subsampling,
                         summaryFunction = summary,
                         classProbs = classProbs, ...)
@@ -200,6 +214,16 @@ tuneTrain <- function(data, y, p = 0.7,
   return(.evaluate_model(train.mod, tune.mod, testx, testy, data.train, 
                          data.test, positive, display_positive, name_map))
   
+}
+
+# Internal helper for creating resampling folds (training row indices per resample).
+# Returns NULL for other resampling methods, which caret then creates itself.
+.make_folds <- function(y, control, number, repeats) {
+  switch(control,
+         "cv"         = caret::createFolds(y, k = number, returnTrain = TRUE),
+         "repeatedcv" = caret::createMultiFolds(y, k = number, times = repeats),
+         "boot"       = caret::createResample(y, times = number),
+         NULL)
 }
 
 # Internal helper for generating the refined grid

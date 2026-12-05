@@ -27,7 +27,10 @@ if (getRversion() >= "2.15.1") {
       "IFPI_Onset_Phen",
       
       # varimpPred Variables
-      "Variable", "Importance"
+      "Variable", "Importance",
+
+      # modelingSummary Variables
+      "Method", "Value"
     )
   )
 }
