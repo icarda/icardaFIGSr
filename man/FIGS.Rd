@@ -15,9 +15,7 @@ FIGS subset for wheat sodicity resistance
 constructed using the FAO harmonized world soil database HWSD
 }
 \examples{
-if(interactive()){
- data("FIGS")
-}
+data("FIGS")
 }
 \references{
 \href{https://openknowledge.fao.org/server/api/core/bitstreams/2f45beea-e165-4264-951e-20b7c1da65c0/content}{HWSD}

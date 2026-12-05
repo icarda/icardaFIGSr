@@ -17,9 +17,7 @@ A sample data including monthly data for 3 climatic variables
 and evaluation for Septoria Tritici
 }
 \examples{
-if(interactive()){
- #Load durum wheat data with septoria scores and climatic variables obtained from WorldClim
- data("septoriaDurumWC")
-}
+#Load durum wheat data with septoria scores and climatic variables obtained from WorldClim
+data("septoriaDurumWC")
 }
 \keyword{datasets}

@@ -38,6 +38,7 @@
 #' @author Chafik Analy, Khadija Aouzal, Zakaria Kehel, Bancy Ngatia
 #' @examples
 #' \dontrun{
+#'  # Downloads ICARDA onset data
 #'  # Calculate GDD for durum wheat
 #'  data(durumDaily)
 #'
@@ -67,7 +68,8 @@
 
 
 getGrowthPeriod <- function(sitecode, crop, base, max, gdd = FALSE) {
-  options(timeout = max(600, getOption("timeout")))
+  old <- options(timeout = max(600, getOption("timeout")))
+  on.exit(options(old), add = TRUE)
   
   # Validate input
   if (!is.character(crop) || !is.logical(gdd)) {

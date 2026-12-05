@@ -47,9 +47,10 @@ Available crops can be retrieved using \code{\link[icardaFIGSr]{getCrops}}.
 }
 \examples{
 \dontrun{
- # Obtain accession data for durum wheat
- durum <- getAccessions(crop = 'Durum wheat', coor = TRUE)
- }
+# Requires an ICARDA Genebank account (you are prompted to log in)
+# Obtain accession data for durum wheat
+durum <- getAccessions(crop = 'Durum wheat', coor = TRUE)
+}
 }
 \author{
 Khadija Aouzal, Amal Ibnelhobyb, Zakaria Kehel, Fawzy Nawar

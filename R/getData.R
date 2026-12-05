@@ -143,9 +143,9 @@
 #' @author Khadija Aouzal, Zakaria Kehel, Fawzy Nawar
 #' @examples
 #' \dontrun{
-#'  # Get list of available crops
-#'  crops <- getCrops()
-#'  }
+#' # Requires an ICARDA Genebank account (you are prompted to log in)
+#' crops <- getCrops()
+#' }
 #' @name getCrops
 #' @importFrom purrr pluck
 #' @importFrom data.table rbindlist
@@ -180,9 +180,10 @@ getCrops <- function() {
 #' @author Khadija Aouzal, Amal Ibnelhobyb, Zakaria Kehel, Fawzy Nawar
 #' @examples
 #' \dontrun{
-#'  # Obtain accession data for durum wheat
-#'  durum <- getAccessions(crop = 'Durum wheat', coor = TRUE)
-#'  }
+#' # Requires an ICARDA Genebank account (you are prompted to log in)
+#' # Obtain accession data for durum wheat
+#' durum <- getAccessions(crop = 'Durum wheat', coor = TRUE)
+#' }
 #' @name getAccessions
 #' @importFrom purrr pluck
 #' @importFrom data.table rbindlist
@@ -240,10 +241,9 @@ getAccessions <- function(crop = "",
 #' @author Khadija Aouzal, Amal Ibnelhobyb, Zakaria Kehel, Fawzy Nawar
 #' @examples
 #' \dontrun{
-#' if(interactive()){
-#'  # Get traits for bread wheat
-#'  breadTraits <- getTraits(crop = 'Bread wheat')
-#'  }
+#' # Requires an ICARDA Genebank account (you are prompted to log in)
+#' # Get traits for bread wheat
+#' breadwheatTraits <- getTraits(crop = 'Bread wheat')
 #' }
 #' @rdname getTraits
 #' @export
@@ -276,12 +276,11 @@ getTraits <- function(crop) {
 #' @author Khadija Aouzal, Amal Ibnelhobyb, Zakaria Kehel, Fawzy Nawar
 #' @examples
 #' \dontrun{
-#' if(interactive()){
-#'  # Check trait ID for septoria and get septoria data for durum wheat
-#'  durum <- getAccessions(crop = 'Durum wheat', coor = TRUE)
-#'  durumTraits <- getTraits(crop = 'Durum wheat')
-#'  septoria <- getTraitsData(IG = durum$AccessionNumber, traitID = 145)
-#'  }
+#' # Requires an ICARDA Genebank account (you are prompted to log in)
+#' # Check trait ID for septoria and get septoria data for durum wheat
+#' durum <- getAccessions(crop = 'Durum wheat', coor = TRUE)
+#' durumTraits <- getTraits(crop = 'Durum wheat')
+#' septoria <- getTraitsData(IG = durum$AccessionNumber, traitID = 145)
 #' }
 #' @rdname getTraitsData
 #' @export

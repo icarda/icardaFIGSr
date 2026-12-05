@@ -35,6 +35,7 @@ until the last day of the calendar year.
 }
 \examples{
 \dontrun{
+ # Requires an ICARDA Genebank account (you are prompted to log in)
  # Extract daily data for durum wheat
  durum <- getAccessions(crop = 'Durum wheat', coor = TRUE)
  daily <- getDaily(sites = levels(as.factor(durum$SiteCode)),

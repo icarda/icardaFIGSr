@@ -31,16 +31,14 @@ If \code{y} is a factor, the sampling of observations for each set is done withi
 If \code{y} is numeric, the data is split into groups based on percentiles and the sampling done within these subgroups. See \code{\link[caret]{createDataPartition}} for more details on additional arguments that can be passed.
 }
 \examples{
-\dontrun{
- # Split the data into 70/30 train and test sets for factor y
- data(septoriaDurumWC)
- split.data <- splitData(septoriaDurumWC, seed = 1234,
-                         y = 'ST_S', p = 0.7)
+# Split the data into 70/30 train and test sets for factor y
+data(septoriaDurumWC)
+split.data <- splitData(septoriaDurumWC, seed = 1234,
+                        y = 'ST_S', p = 0.7)
 
- # Get training and test sets from list object returned
- trainset <- split.data$trainset
- testset <- split.data$testset
-}
+# Get training and test sets from list object returned
+trainset <- split.data$trainset
+testset <- split.data$testset
 }
 \seealso{
 \code{\link[caret]{createDataPartition}}

@@ -40,7 +40,8 @@ package to download WorldClim 2.1 data
 and \href{https://cran.r-project.org/package=terra}{terra} for fast spatial extraction.
 }
 \examples{
-\dontrun{
+\donttest{
+# Downloads WorldClim data
 # Define coordinates
 my_sites <- data.frame(
   site_id = 1:3,
@@ -48,9 +49,9 @@ my_sites <- data.frame(
   lat = c(25, 40, 59)
 )
 
-# Extract bioclimatic variables
+# Extract bioclimatic variables (10 minutes resolution: smallest download)
 clim_data <- extractWCdata(my_sites, long = "lon", lat = "lat", var = "bio",
-                           path = tempdir())
+                           res = 10, path = tempdir())
 }
 }
 \author{

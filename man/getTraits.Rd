@@ -17,10 +17,9 @@ Return a data frame with traits descriptors associated with a specific crop.
 }
 \examples{
 \dontrun{
-if(interactive()){
- # Get traits for bread wheat
- breadTraits <- getTraits(crop = 'Bread wheat')
- }
+# Requires an ICARDA Genebank account (you are prompted to log in)
+# Get traits for bread wheat
+breadwheatTraits <- getTraits(crop = 'Bread wheat')
 }
 }
 \author{

@@ -14,9 +14,9 @@ Retrieve a list of available crops in ICARDA's Genebank.
 }
 \examples{
 \dontrun{
- # Get list of available crops
- crops <- getCrops()
- }
+# Requires an ICARDA Genebank account (you are prompted to log in)
+crops <- getCrops()
+}
 }
 \author{
 Khadija Aouzal, Zakaria Kehel, Fawzy Nawar

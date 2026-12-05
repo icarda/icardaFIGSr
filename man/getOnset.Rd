@@ -38,6 +38,7 @@ is based on 365 days starting from the onset of planting.
 }
 \examples{
 \dontrun{
+ # Requires an ICARDA Genebank account (you are prompted to log in)
  # Extract onset data for durum wheat
  durum <- getAccessions(crop = 'Durum wheat', coor = FALSE)
  onset <- getOnset(sites = unique(durum$SiteCode), crop = 'ICDW',

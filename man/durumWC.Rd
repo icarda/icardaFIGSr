@@ -15,9 +15,7 @@ data("durumWC")
 200 sites from durum wheat collection and their world clim data.
 }
 \examples{
-if(interactive()){
- # Load durum wheat data with world climatic variables obtained from WorldClim database
- data("durumWC")
- }
+# Load durum wheat data with world climatic variables obtained from WorldClim database
+data("durumWC")
 }
 \keyword{datasets}

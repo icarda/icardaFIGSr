@@ -55,6 +55,7 @@ The length of the full growth cycle of the crop for each site is also given in t
 }
 \examples{
 \dontrun{
+ # Downloads ICARDA onset data
  # Calculate GDD for durum wheat
  data(durumDaily)
 

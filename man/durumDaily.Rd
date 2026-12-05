@@ -15,9 +15,7 @@ data("durumDaily")
 200 sites from durum wheat collection and their daily climatic data.
 }
 \examples{
-if(interactive()){
- # Load durum wheat data with their daily climatic variables
- data("durumDaily")
-}
+# Load durum wheat data with their daily climatic variables
+data("durumDaily")
 }
 \keyword{datasets}

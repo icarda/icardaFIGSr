@@ -24,12 +24,11 @@ the \code{\link[icardaFIGSr]{getTraits}} function.
 }
 \examples{
 \dontrun{
-if(interactive()){
- # Check trait ID for septoria and get septoria data for durum wheat
- durum <- getAccessions(crop = 'Durum wheat', coor = TRUE)
- durumTraits <- getTraits(crop = 'Durum wheat')
- septoria <- getTraitsData(IG = durum$AccessionNumber, traitID = 145)
- }
+# Requires an ICARDA Genebank account (you are prompted to log in)
+# Check trait ID for septoria and get septoria data for durum wheat
+durum <- getAccessions(crop = 'Durum wheat', coor = TRUE)
+durumTraits <- getTraits(crop = 'Durum wheat')
+septoria <- getTraitsData(IG = durum$AccessionNumber, traitID = 145)
 }
 }
 \author{

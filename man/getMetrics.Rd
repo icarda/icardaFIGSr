@@ -33,23 +33,19 @@ Predictions have to be obtained beforehand and used as input for \code{yhat}.
 The \code{predict.train} function in \code{caret} should be run without argument \code{type} when obtaining the predictions.
 }
 \examples{
-\dontrun{
-# Obtain predictions from previous models
- 
-data(septoriaDurumWC)  
+# Split data and train a quick KNN model
+data(septoriaDurumWC)
 split.data <- splitData(septoriaDurumWC, seed = 1234, y = "ST_S", p = 0.7)
 data.train <- split.data$trainset
 data.test <- split.data$testset
 
-knn.mod <- tuneTrain(data = septoriaDurumWC,y = 'ST_S',method = 'knn',positive = 'R')
-nnet.mod <- tuneTrain(data = septoriaDurumWC,y = 'ST_S',method = 'nnet',positive = 'R') 
+knn.mod <- caret::train(ST_S ~ ., data = data.train, method = "knn",
+                        trControl = caret::trainControl(method = "cv", number = 3))
 
-pred.knn <- predict(knn.mod$Model, newdata = data.test[ , -1])
-pred.nnet <- predict(nnet.mod$Model, newdata = data.test[ , -1])
-
+# Get performance measures from the predictions
+pred.knn <- predict(knn.mod, newdata = data.test)
 metrics.knn <- getMetrics(y = data.test$ST_S, yhat = pred.knn, classtype = 2)
-metrics.nnet <- getMetrics(y = data.test$ST_S, yhat = pred.nnet, classtype = 2)
-}
+metrics.knn
 }
 \seealso{
 \code{\link[caret]{confusionMatrix}}

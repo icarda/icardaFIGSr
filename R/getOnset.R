@@ -21,6 +21,7 @@
 #' @author Khadija Aouzal, Amal Ibnelhobyb, Zakaria Kehel, Bancy Ngatia
 #' @examples
 #' \dontrun{
+#'  # Requires an ICARDA Genebank account (you are prompted to log in)
 #'  # Extract onset data for durum wheat
 #'  durum <- getAccessions(crop = 'Durum wheat', coor = FALSE)
 #'  onset <- getOnset(sites = unique(durum$SiteCode), crop = 'ICDW',
@@ -46,7 +47,8 @@
 getOnset <- function(sites, crop, var, cv = FALSE) {
   
   # Increase timeout for large data
-  options(timeout = max(700, getOption("timeout")))
+  old <- options(timeout = max(700, getOption("timeout")))
+  on.exit(options(old), add = TRUE)
   
   # Validate input arguments
   if (!is.character(sites)) {

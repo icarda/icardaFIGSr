@@ -21,6 +21,7 @@
 #' @author Zakaria Kehel, Bancy Ngatia
 #' @examples
 #' \dontrun{
+#'  # Requires an ICARDA Genebank account (you are prompted to log in)
 #'  # Extract daily data for durum wheat
 #'  durum <- getAccessions(crop = 'Durum wheat', coor = TRUE)
 #'  daily <- getDaily(sites = levels(as.factor(durum$SiteCode)),
@@ -41,7 +42,8 @@
 getDaily <- function(sites, var, cv = FALSE) {
   
   # Set high timeout for value in seconds to load data
-  options(timeout = max(600, getOption("timeout")))
+  old <- options(timeout = max(600, getOption("timeout")))
+  on.exit(options(old), add = TRUE)
   
   # Check if cv is valid
   if (!is.logical(cv)) {

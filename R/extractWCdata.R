@@ -23,7 +23,8 @@
 #'  and [terra](https://cran.r-project.org/package=terra) for fast spatial extraction.
 #' @author Zakaria Kehel, Fawzy Nawar, Bancy Ngatia, Khadija Aouzal, Chafik Analy, Tamara Ortiz
 #' @examples
-#' \dontrun{
+#' \donttest{
+#' # Downloads WorldClim data
 #' # Define coordinates
 #' my_sites <- data.frame(
 #'   site_id = 1:3,
@@ -31,9 +32,9 @@
 #'   lat = c(25, 40, 59)
 #' )
 #'
-#' # Extract bioclimatic variables
+#' # Extract bioclimatic variables (10 minutes resolution: smallest download)
 #' clim_data <- extractWCdata(my_sites, long = "lon", lat = "lat", var = "bio",
-#'                            path = tempdir())
+#'                            res = 10, path = tempdir())
 #' }
 #' @name extractWCdata
 #' @importFrom terra vect rast extract

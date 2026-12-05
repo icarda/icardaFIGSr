@@ -84,35 +84,40 @@ an initial coarse search is followed by a refined grid search centered on the be
 '
 }
 \examples{
-\dontrun{
 # Loading test datasets
-data(DurumWheatDHEWC)
-data(BarleyRNOWC)
 data(septoriaDurumWC)
 
 ## Binary classification of ST_S with balanced data
-tree.ST_S <- tuneTrain(data = as.data.frame(septoriaDurumWC),
-                     y =  'ST_S',
-                     method = 'treebag',
-                     summary = multiClassSummary,
-                     repeats = 3, positive = 'R')
+## (small number of folds, repeats and tuning values to run quickly)
+knn.ST_S <- tuneTrain(data = as.data.frame(septoriaDurumWC),
+                      y = 'ST_S',
+                      method = 'knn',
+                      number = 3, repeats = 1, length = 3,
+                      positive = 'R')
+knn.ST_S$ModelQuality
+
+\donttest{
+data(DurumWheatDHEWC)
+data(BarleyRNOWC)
 
 ## Binary classification of RNO with imbalanced data
 knn.RNO <- tuneTrain(data = BarleyRNOWC,
-                     y =  'RNO',
+                     y = 'RNO',
                      method = 'knn',
-                     summary = multiClassSummary,
-                     process = c("scale","center"),
-                     imbalanceMethod ="up",
-                     repeats = 3)
-                      
+                     summary = caret::multiClassSummary,
+                     process = c("scale", "center"),
+                     imbalanceMethod = "up",
+                     number = 5, repeats = 1)
+
 ## Regression of DHE
-svm.DHE <- tuneTrain(data = DurumWheatDHEWC,
-                     y =  'DHE',
-                     method = 'svmLinear2',
-                     summary = defaultSummary,
-                     repeats = 3)
- }
+if (requireNamespace("e1071", quietly = TRUE)) {
+  svm.DHE <- tuneTrain(data = DurumWheatDHEWC,
+                       y = 'DHE',
+                       method = 'svmLinear2',
+                       summary = caret::defaultSummary,
+                       number = 5, repeats = 1)
+}
+}
 }
 \seealso{
 \code{\link[caret]{trainControl}},

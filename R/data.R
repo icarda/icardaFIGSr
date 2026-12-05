@@ -8,11 +8,9 @@
 #' \href{https://www.worldclim.org/data/worldclim21.html}{worldclim}
 #' 
 #' @examples
-#' if(interactive()){
-#'  # Load barley Kernel Row Number data with climatic variables
-#'  # obtained from WorldClim
-#'  data("BarleyRNOWC")
-#'  }
+#' # Load barley Kernel Row Number data with climatic variables
+#' # obtained from WorldClim
+#' data("BarleyRNOWC")
 "BarleyRNOWC"
 
 #' @title DurumWheatDHEWC
@@ -25,11 +23,9 @@
 #'  \href{https://www.worldclim.org/data/worldclim21.html}{worldclim}
 #'
 #' @examples
-#' if(interactive()){
-#'  # Load durum wheat Days to Heading data with climatic variables
-#'  # obtained from WorldClim database
-#'  data("DurumWheatDHEWC")
-#'  }
+#' # Load durum wheat Days to Heading data with climatic variables
+#' # obtained from WorldClim database
+#' data("DurumWheatDHEWC")
 "DurumWheatDHEWC"
 
 #' @title durumWC
@@ -41,10 +37,8 @@
 #'  and 55 \href{https://www.worldclim.org/data/worldclim21.html}{worldclim data}
 #' 
 #' @examples
-#' if(interactive()){
-#'  # Load durum wheat data with world climatic variables obtained from WorldClim database
-#'  data("durumWC")
-#'  }
+#' # Load durum wheat data with world climatic variables obtained from WorldClim database
+#' data("durumWC")
 "durumWC"
 
 #' @title durumDaily
@@ -56,10 +50,8 @@
 #'  daily data for 4 climatic variables (tmin, tmax, precipitation and relative humidity)
 #' 
 #' @examples
-#' if(interactive()){
-#'  # Load durum wheat data with their daily climatic variables
-#'  data("durumDaily")
-#' }
+#' # Load durum wheat data with their daily climatic variables
+#' data("durumDaily")
 "durumDaily"
 
 #' @title septoriaDurumWC
@@ -73,10 +65,8 @@
 #'  and evaluation for Septoria Tritici.
 #' 
 #' @examples
-#' if(interactive()){
-#'  #Load durum wheat data with septoria scores and climatic variables obtained from WorldClim
-#'  data("septoriaDurumWC")
-#' }
+#' #Load durum wheat data with septoria scores and climatic variables obtained from WorldClim
+#' data("septoriaDurumWC")
 "septoriaDurumWC"
 
 #' @title FIGS
@@ -91,7 +81,5 @@
 #' \href{https://openknowledge.fao.org/server/api/core/bitstreams/2f45beea-e165-4264-951e-20b7c1da65c0/content}{HWSD}
 #'
 #' @examples
-#' if(interactive()){
-#'  data("FIGS")
-#' }
+#' data("FIGS")
 "FIGS"

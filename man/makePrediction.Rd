@@ -43,21 +43,24 @@ It returns a list containing a data frame of predictions or class probabilities,
 This function uses \code{caret}, \code{ggplot2}, and \code{plotROC} for calculations and plotting.
 }
 \examples{
-\dontrun{
-  # Example for classification model
-  data("septoriaDurumWC")
-  knn.mod <- caret::train(ST_S ~ ., data = septoriaDurumWC, method = "knn")
-  testdata <- septoriaDurumWC
-  knn.pred <- makePrediction(newdata = testdata, y = "ST_S", positive = "R", model = knn.mod)
-  print(knn.pred)
+# Example for classification model
+data("septoriaDurumWC")
+split.data <- splitData(septoriaDurumWC, seed = 1234, y = "ST_S", p = 0.7)
+ctrl <- caret::trainControl(method = "cv", number = 3, classProbs = TRUE)
 
-  # Example with SVM and ROC curve
-  svm.mod <- caret::train(ST_S ~ ., data = septoriaDurumWC, method = "svmLinear2",
-   metric = "Accuracy")
-  testdata <- septoriaDurumWC
-  svm.pred <- makePrediction(newdata = testdata, y = "ST_S", positive = "R", model = svm.mod,
-   auc = TRUE)
-  print(svm.pred)
+knn.mod <- caret::train(ST_S ~ ., data = split.data$trainset, method = "knn",
+                        trControl = ctrl)
+knn.pred <- makePrediction(newdata = split.data$testset, y = "ST_S",
+                           positive = "R", model = knn.mod)
+head(knn.pred$ClassProbabilities)
+
+# Example with SVM and ROC curve
+if (requireNamespace("e1071", quietly = TRUE)) {
+  svm.mod <- caret::train(ST_S ~ ., data = split.data$trainset,
+                          method = "svmLinear2", trControl = ctrl)
+  svm.pred <- makePrediction(newdata = split.data$testset, y = "ST_S",
+                             positive = "R", model = svm.mod, auc = TRUE)
+  svm.pred$AUC
 }
 }
 \seealso{

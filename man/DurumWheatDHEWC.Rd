@@ -16,10 +16,8 @@ data("DurumWheatDHEWC")
 and 55 worldclim data.
 }
 \examples{
-if(interactive()){
- # Load durum wheat Days to Heading data with climatic variables
- # obtained from WorldClim database
- data("DurumWheatDHEWC")
- }
+# Load durum wheat Days to Heading data with climatic variables
+# obtained from WorldClim database
+data("DurumWheatDHEWC")
 }
 \keyword{datasets}

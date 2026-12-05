@@ -16,10 +16,8 @@ data("BarleyRNOWC")
 and 55 corresponding worldclim data.
 }
 \examples{
-if(interactive()){
- # Load barley Kernel Row Number data with climatic variables
- # obtained from WorldClim
- data("BarleyRNOWC")
- }
+# Load barley Kernel Row Number data with climatic variables
+# obtained from WorldClim
+data("BarleyRNOWC")
 }
 \keyword{datasets}

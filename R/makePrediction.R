@@ -25,21 +25,24 @@
 #'
 #' @author Zakaria Kehel, Bancy Ngatia, Khadija Aziz, Zainab Azough, Chafik Analy, Khadija Aouzal
 #' @examples
-#' \dontrun{
-#'   # Example for classification model
-#'   data("septoriaDurumWC")
-#'   knn.mod <- caret::train(ST_S ~ ., data = septoriaDurumWC, method = "knn")
-#'   testdata <- septoriaDurumWC
-#'   knn.pred <- makePrediction(newdata = testdata, y = "ST_S", positive = "R", model = knn.mod)
-#'   print(knn.pred)
+#' # Example for classification model
+#' data("septoriaDurumWC")
+#' split.data <- splitData(septoriaDurumWC, seed = 1234, y = "ST_S", p = 0.7)
+#' ctrl <- caret::trainControl(method = "cv", number = 3, classProbs = TRUE)
 #'
-#'   # Example with SVM and ROC curve
-#'   svm.mod <- caret::train(ST_S ~ ., data = septoriaDurumWC, method = "svmLinear2",
-#'    metric = "Accuracy")
-#'   testdata <- septoriaDurumWC
-#'   svm.pred <- makePrediction(newdata = testdata, y = "ST_S", positive = "R", model = svm.mod,
-#'    auc = TRUE)
-#'   print(svm.pred)
+#' knn.mod <- caret::train(ST_S ~ ., data = split.data$trainset, method = "knn",
+#'                         trControl = ctrl)
+#' knn.pred <- makePrediction(newdata = split.data$testset, y = "ST_S",
+#'                            positive = "R", model = knn.mod)
+#' head(knn.pred$ClassProbabilities)
+#'
+#' # Example with SVM and ROC curve
+#' if (requireNamespace("e1071", quietly = TRUE)) {
+#'   svm.mod <- caret::train(ST_S ~ ., data = split.data$trainset,
+#'                           method = "svmLinear2", trControl = ctrl)
+#'   svm.pred <- makePrediction(newdata = split.data$testset, y = "ST_S",
+#'                              positive = "R", model = svm.mod, auc = TRUE)
+#'   svm.pred$AUC
 #' }
 #' @seealso \code{\link[caret]{predict.train}}
 #' @name makePrediction
@@ -178,21 +181,23 @@ makePrediction <- function(newdata, y, positive = NULL, model, scale = FALSE, au
 #' See `caret::varImp` for details.
 #' @author Zakaria Kehel, Bancy Ngatia, Khadija Aziz, Zainab Azough, Chafik Analy
 #' @examples
-#' \dontrun{
-#'   # Example for classification model
-#'   data("septoriaDurumWC")
-#'   knn.mod <- caret::train(ST_S ~ ., data = septoriaDurumWC, method = "knn")
-#'   testdata <- septoriaDurumWC
-#'   knn.varimp <- varimpPred(newdata = testdata, y = "ST_S", positive = "R", model = knn.mod)
-#'   print(knn.varimp)
+#' # Example for classification model
+#' data("septoriaDurumWC")
+#' split.data <- splitData(septoriaDurumWC, seed = 1234, y = "ST_S", p = 0.7)
+#' ctrl <- caret::trainControl(method = "cv", number = 3, classProbs = TRUE)
 #'
-#'   # Example with SVM and ROC curve
-#'   svm.mod <- caret::train(ST_S ~ ., data = septoriaDurumWC, method = "svmLinear2",
-#'    metric = "Accuracy")
-#'   testdata <- septoriaDurumWC
-#'   svm.varimp <- varimpPred(newdata = testdata, y = "ST_S", positive = "R", model = svm.mod,
-#'    auc = TRUE, predict = TRUE)
-#'   print(svm.varimp)
+#' knn.mod <- caret::train(ST_S ~ ., data = split.data$trainset, method = "knn",
+#'                         trControl = ctrl)
+#' knn.varimp <- varimpPred(newdata = split.data$testset, y = "ST_S",
+#'                          positive = "R", model = knn.mod, predict = TRUE)
+#'
+#' # Example with SVM and ROC curve
+#' if (requireNamespace("e1071", quietly = TRUE)) {
+#'   svm.mod <- caret::train(ST_S ~ ., data = split.data$trainset,
+#'                           method = "svmLinear2", trControl = ctrl)
+#'   svm.varimp <- varimpPred(newdata = split.data$testset, y = "ST_S",
+#'                            positive = "R", model = svm.mod,
+#'                            auc = TRUE, predict = TRUE)
 #' }
 #' @seealso \code{\link[caret]{varImp}}, \code{\link[caret]{predict.train}}
 #' @name varimpPred
