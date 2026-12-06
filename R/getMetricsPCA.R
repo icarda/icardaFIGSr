@@ -1,6 +1,12 @@
 
 #' @title Performance Measures with PCA pre-processing
-#' @description getMetricsPCA allows to obtain performance measures from Confusion Matrix for algorithms with PCA pre-processing.
+#' @description `r lifecycle::badge("deprecated")`
+#'
+#'  `getMetricsPCA()` is deprecated: [caret::predict.train()] applies PCA pre-processing
+#'  automatically, and the performance measures of a model are returned by [tuneTrain()]
+#'  (`ModelQuality`). Use [modelingSummary()] to compare several models.
+#'
+#'  getMetricsPCA allows to obtain performance measures from Confusion Matrix for algorithms with PCA pre-processing.
 #'  It returns a data frame containing performance measures from the confusion matrix given
 #'  by the \code{caret} package when algorithms have been run with PCA pre-processing.
 #' @param y The class variable.
@@ -43,6 +49,10 @@
 #' @export
 
 getMetricsPCA <- function(yhat, y, classtype, model) {
+
+  lifecycle::deprecate_warn("2.0.0", "getMetricsPCA()", "tuneTrain()",
+    details = paste("PCA pre-processing is applied automatically by `predict()`.",
+                    "Performance measures are returned by `tuneTrain()` in `ModelQuality`."))
   cm = caret::confusionMatrix(y, caret::predict.train(model, yhat))
   accu = data.frame(measures = "Accuracy", values = format(data.frame(cm$overall)[1, ], digits = 3))
   lcl = format(data.frame(cm$overall)[3, ], digits = 3)

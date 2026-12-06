@@ -19,7 +19,13 @@ given by the \code{caret} package. A data frame is the resulting output with the
 giving the name of the performance measure, and the second column giving the corresponding value.
 }
 \description{
-this function allows to obtain performance measures from Confusion Matrix,
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
+\code{getMetrics()} is deprecated: the confusion matrix and performance measures of a
+model are returned by \code{\link[=tuneTrain]{tuneTrain()}} (\code{ModelQuality}), and models are compared with
+\code{\link[=modelingSummary]{modelingSummary()}}.
+
+This function allows to obtain performance measures from Confusion Matrix,
 it returns a data frame containing performance measures from the confusion matrix given by the \code{caret} package.
 }
 \details{
@@ -35,9 +41,10 @@ The \code{predict.train} function in \code{caret} should be run without argument
 \examples{
 # Split data and train a quick KNN model
 data(septoriaDurumWC)
-split.data <- splitData(septoriaDurumWC, seed = 1234, y = "ST_S", p = 0.7)
-data.train <- split.data$trainset
-data.test <- split.data$testset
+set.seed(1234)
+idx <- caret::createDataPartition(septoriaDurumWC$ST_S, p = 0.7, list = FALSE)
+data.train <- as.data.frame(septoriaDurumWC[idx, ])
+data.test <- as.data.frame(septoriaDurumWC[-idx, ])
 
 knn.mod <- caret::train(ST_S ~ ., data = data.train, method = "knn",
                         trControl = caret::trainControl(method = "cv", number = 3))

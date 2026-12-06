@@ -22,6 +22,12 @@ A data frame is the resulting output with the first column
 giving the name of the performance measure, and the second column giving the corresponding value.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
+\code{getMetricsPCA()} is deprecated: \code{\link[caret:predict.train]{caret::predict.train()}} applies PCA pre-processing
+automatically, and the performance measures of a model are returned by \code{\link[=tuneTrain]{tuneTrain()}}
+(\code{ModelQuality}). Use \code{\link[=modelingSummary]{modelingSummary()}} to compare several models.
+
 getMetricsPCA allows to obtain performance measures from Confusion Matrix for algorithms with PCA pre-processing.
 It returns a data frame containing performance measures from the confusion matrix given
 by the \code{caret} package when algorithms have been run with PCA pre-processing.

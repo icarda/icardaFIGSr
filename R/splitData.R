@@ -1,6 +1,12 @@
 
 #' @title Splitting Data
-#' @description this function splits the Data into Train and Test Sets, it returns a list containing two data frames for the train and test sets.
+#' @description `r lifecycle::badge("deprecated")`
+#'
+#'  `splitData()` is deprecated: [tuneTrain()] and [modelingSummary()] split the data
+#'  internally and return the training and test sets. To split data for your own models,
+#'  use [caret::createDataPartition()].
+#'
+#'  This function splits the Data into Train and Test Sets, it returns a list containing two data frames for the train and test sets.
 #' @param data object of class "data.frame" with target variable and predictor variables.
 #' @param seed integer. Values for the random number generator. Default: NULL.
 #' @param y character. Target variable.
@@ -29,6 +35,10 @@
 #' @export
 
 splitData <- function(data, seed = NULL, y, p, ...) {
+
+  lifecycle::deprecate_warn("2.0.0", "splitData()", "tuneTrain()",
+    details = paste("`tuneTrain()` splits the data internally and returns the training and test sets.",
+                    "To split data for your own models, use `caret::createDataPartition()`."))
 
   if(!is.null(seed)) set.seed(seed)
 

@@ -21,7 +21,13 @@ splitData(data, seed = NULL, y, p, ...)
 A list with two data frames: the first as train set, and the second as test set.
 }
 \description{
-this function splits the Data into Train and Test Sets, it returns a list containing two data frames for the train and test sets.
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
+\code{splitData()} is deprecated: \code{\link[=tuneTrain]{tuneTrain()}} and \code{\link[=modelingSummary]{modelingSummary()}} split the data
+internally and return the training and test sets. To split data for your own models,
+use \code{\link[caret:createDataPartition]{caret::createDataPartition()}}.
+
+This function splits the Data into Train and Test Sets, it returns a list containing two data frames for the train and test sets.
 }
 \details{
 \code{splitData} relies on the \code{createDataPartition} function from the \code{caret} package to perform the data split.

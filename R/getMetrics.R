@@ -1,5 +1,11 @@
 #' @title Performance Measures for classification tasks
-#' @description this function allows to obtain performance measures from Confusion Matrix,
+#' @description `r lifecycle::badge("deprecated")`
+#'
+#'  `getMetrics()` is deprecated: the confusion matrix and performance measures of a
+#'  model are returned by [tuneTrain()] (`ModelQuality`), and models are compared with
+#'  [modelingSummary()].
+#'
+#'  This function allows to obtain performance measures from Confusion Matrix,
 #'  it returns a data frame containing performance measures from the confusion matrix given by the \code{caret} package.
 #' @param y expression. The class variable.
 #' @param yhat expression. The vector of predicted values.
@@ -19,9 +25,10 @@
 #' @examples
 #' # Split data and train a quick KNN model
 #' data(septoriaDurumWC)
-#' split.data <- splitData(septoriaDurumWC, seed = 1234, y = "ST_S", p = 0.7)
-#' data.train <- split.data$trainset
-#' data.test <- split.data$testset
+#' set.seed(1234)
+#' idx <- caret::createDataPartition(septoriaDurumWC$ST_S, p = 0.7, list = FALSE)
+#' data.train <- as.data.frame(septoriaDurumWC[idx, ])
+#' data.test <- as.data.frame(septoriaDurumWC[-idx, ])
 #'
 #' knn.mod <- caret::train(ST_S ~ ., data = data.train, method = "knn",
 #'                         trControl = caret::trainControl(method = "cv", number = 3))
@@ -37,6 +44,10 @@
 #' @export
 
 getMetrics <- function(y, yhat, classtype) {
+
+  lifecycle::deprecate_warn("2.0.0", "getMetrics()", "tuneTrain()",
+    details = paste("Performance measures are returned by `tuneTrain()` in `ModelQuality`;",
+                    "use `modelingSummary()` to compare several models."))
   cm = caret::confusionMatrix(xtabs(~ yhat + y))
   accu = data.frame(measures = "Accuracy", values = format(data.frame(cm$overall)[1, ], digits = 3))
   lcl = format(data.frame(cm$overall)[3, ], digits = 3)

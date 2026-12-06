@@ -53,24 +53,16 @@ For classification models, a variable importance score is calculated for each cl
 See \code{caret::varImp} for details.
 }
 \examples{
-# Example for classification model
 data("septoriaDurumWC")
-split.data <- splitData(septoriaDurumWC, seed = 1234, y = "ST_S", p = 0.7)
-ctrl <- caret::trainControl(method = "cv", number = 3, classProbs = TRUE)
 
-knn.mod <- caret::train(ST_S ~ ., data = split.data$trainset, method = "knn",
-                        trControl = ctrl)
-knn.varimp <- varimpPred(newdata = split.data$testset, y = "ST_S",
-                         positive = "R", model = knn.mod, predict = TRUE)
+# Train and tune a model (small settings to run quickly)
+knn.fit <- tuneTrain(data = septoriaDurumWC, y = "ST_S", method = "knn",
+                     positive = "R", number = 3, repeats = 1, length = 3)
 
-# Example with SVM and ROC curve
-if (requireNamespace("e1071", quietly = TRUE)) {
-  svm.mod <- caret::train(ST_S ~ ., data = split.data$trainset,
-                          method = "svmLinear2", trControl = ctrl)
-  svm.varimp <- varimpPred(newdata = split.data$testset, y = "ST_S",
-                           positive = "R", model = svm.mod,
-                           auc = TRUE, predict = TRUE)
-}
+# Deprecated: use makePrediction() instead
+knn.varimp <- varimpPred(newdata = knn.fit$`Test Data`, y = "ST_S",
+                         positive = "R", model = knn.fit$Training,
+                         auc = TRUE, predict = TRUE)
 }
 \seealso{
 \code{\link[caret]{varImp}}, \code{\link[caret]{predict.train}}

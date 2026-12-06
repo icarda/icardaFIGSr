@@ -48,31 +48,36 @@ datasets:
 
 # Reference section for functions and datasets
 reference:
-  sections:
-    - title: "Datasets"
-      contents:
-        - BarleyRNOWC
-        - DurumWheatDHEWC
-        - FIGS
-        - durumDaily
-        - durumWC
-        - septoriaDurumWC
-    - title: "Crop & climate data extraction"
-      contents:
-        - getCrops
-        - getAccessions
-        - mapAccessions
-        - getTraits
-        - getTraitsData
-        - getOnset
-        - getGrowthPeriod
-        - getDaily
-        - extractWCdata
-    - title: "Machine learning models"
-      contents:
-        - splitData
-        - tuneTrain
-        - makePrediction
-        - getMetrics
-        - getMetricsPCA
-        - modelingSummary
+  - title: "Datasets"
+    contents:
+      - BarleyRNOWC
+      - DurumWheatDHEWC
+      - FIGS
+      - durumDaily
+      - durumWC
+      - septoriaDurumWC
+  - title: "Crop & climate data extraction"
+    contents:
+      - getCrops
+      - getAccessions
+      - mapAccessions
+      - getTraits
+      - getTraitsData
+      - getOnset
+      - getGrowthPeriod
+      - getDaily
+      - extractWCdata
+  - title: "Machine learning models"
+    contents:
+      - tuneTrain
+      - modelingSummary
+      - makePrediction
+  - title: "Deprecated"
+    desc: >
+      These functions are deprecated and will be removed in a future release.
+      See each help page for the recommended replacement.
+    contents:
+      - splitData
+      - getMetrics
+      - getMetricsPCA
+      - varimpPred
