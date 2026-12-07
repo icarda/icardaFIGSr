@@ -101,20 +101,23 @@ Zakaria Kehel, Bancy Ngatia, Khadija Aziz, Zainab Azough, Chafik Analy
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-  # Example for classification model
-  data("septoriaDurumWC")
-  knn.mod <- caret::train(ST_S ~ ., data = septoriaDurumWC, method = "knn")
-  testdata <- septoriaDurumWC
-  knn.varimp <- varimpPred(newdata = testdata, y = "ST_S", positive = "R", model = knn.mod)
-  print(knn.varimp)
+data("septoriaDurumWC")
 
-  # Example with SVM and ROC curve
-  svm.mod <- caret::train(ST_S ~ ., data = septoriaDurumWC, method = "svmLinear2",
-   metric = "Accuracy")
-  testdata <- septoriaDurumWC
-  svm.varimp <- varimpPred(newdata = testdata, y = "ST_S", positive = "R", model = svm.mod,
-   auc = TRUE, predict = TRUE)
-  print(svm.varimp)
-} # }
+# Train and tune a model (small settings to run quickly)
+knn.fit <- tuneTrain(data = septoriaDurumWC, y = "ST_S", method = "knn",
+                     positive = "R", number = 3, repeats = 1, length = 3)
+#> Refined Training with optimized grid...
+
+# Deprecated: use makePrediction() instead
+knn.varimp <- varimpPred(newdata = knn.fit$`Test Data`, y = "ST_S",
+                         positive = "R", model = knn.fit$Training,
+                         auc = TRUE, predict = TRUE)
+#> Warning: `varimpPred()` was deprecated in icardaFIGSr 2.0.0.
+#> ℹ Please use `makePrediction()` instead.
+#> ℹ The new function `makePrediction()` now returns only predictions. Variable
+#>   importance scores can be extracted from `tuneTrain()` result. To avoid
+#>   breaking code, `varimpPred()` will still work in this version (2.0.0).
+#>   However, it is recommended to update your code to use `makePrediction()` to
+#>   make predictions and `tuneTrain()` to extract variable importance scores.
+#> Warning: Ignoring unknown parameters: `size`
 ```

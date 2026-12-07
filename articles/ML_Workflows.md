@@ -82,26 +82,26 @@ knn.ST_S$ModelQuality
 #> 
 #>           Reference
 #> Prediction  R  S
-#>          R 20  8
-#>          S 11 20
+#>          R 21  7
+#>          S 10 21
 #>                                           
-#>                Accuracy : 0.678           
-#>                  95% CI : (0.5436, 0.7938)
+#>                Accuracy : 0.7119          
+#>                  95% CI : (0.5792, 0.8224)
 #>     No Information Rate : 0.5254          
-#>     P-Value [Acc > NIR] : 0.01262         
+#>     P-Value [Acc > NIR] : 0.002722        
 #>                                           
-#>                   Kappa : 0.3576          
+#>                   Kappa : 0.4252          
 #>                                           
-#>  Mcnemar's Test P-Value : 0.64636         
+#>  Mcnemar's Test P-Value : 0.627626        
 #>                                           
-#>             Sensitivity : 0.6452          
-#>             Specificity : 0.7143          
-#>          Pos Pred Value : 0.7143          
-#>          Neg Pred Value : 0.6452          
+#>             Sensitivity : 0.6774          
+#>             Specificity : 0.7500          
+#>          Pos Pred Value : 0.7500          
+#>          Neg Pred Value : 0.6774          
 #>              Prevalence : 0.5254          
-#>          Detection Rate : 0.3390          
+#>          Detection Rate : 0.3559          
 #>    Detection Prevalence : 0.4746          
-#>       Balanced Accuracy : 0.6797          
+#>       Balanced Accuracy : 0.7137          
 #>                                           
 #>        'Positive' Class : R               
 #> 
@@ -116,30 +116,30 @@ knn.ST_S$Training
 #> 
 #> Pre-processing: centered (55), scaled (55) 
 #> Resampling: Cross-Validated (10 fold, repeated 3 times) 
-#> Summary of sample sizes: 127, 127, 127, 128, 127, 126, ... 
+#> Summary of sample sizes: 126, 127, 127, 127, 127, 128, ... 
 #> Resampling results across tuning parameters:
 #> 
 #>   k  logLoss   AUC        prAUC      Accuracy   Kappa      F1       
-#>   5  2.117061  0.6671840  0.4985782  0.6319414  0.2684773  0.6033431
-#>   6  1.214363  0.6505385  0.4905817  0.6425031  0.2893426  0.6199563
-#>   7  1.146843  0.6472222  0.4918258  0.6181319  0.2426935  0.5871552
-#>   8  1.160049  0.6324192  0.4919960  0.6131868  0.2341963  0.5837480
-#>   9  1.159630  0.6238308  0.4998371  0.6082418  0.2230264  0.5791040
+#>   3  5.578817  0.6519487  0.6852779  0.6233089  0.2428749  0.6302828
+#>   4  3.240550  0.6541312  0.6809749  0.6160928  0.2324486  0.6116665
+#>   5  2.520929  0.6518211  0.6703715  0.6304029  0.2662652  0.6090447
+#>   6  1.730480  0.6350765  0.6556762  0.6063858  0.2179131  0.5832534
+#>   7  1.346676  0.6298753  0.6486829  0.6229182  0.2531358  0.5959531
 #>   Sensitivity  Specificity  Pos_Pred_Value  Neg_Pred_Value  Precision
-#>   0.5517857    0.7214286    0.7167328       0.5934367       0.7167328
-#>   0.5690476    0.7253968    0.7253836       0.5990717       0.7253836
-#>   0.5297619    0.7166667    0.7049206       0.5769481       0.7049206
-#>   0.5351190    0.7031746    0.6975998       0.5739165       0.6975998
-#>   0.5291667    0.6984127    0.6915873       0.5684466       0.6915873
+#>   0.6184524    0.6261905    0.6706421       0.6007335       0.6706421
+#>   0.5732143    0.6626984    0.6781806       0.5702201       0.6781806
+#>   0.5505952    0.7206349    0.6981349       0.5886051       0.6981349
+#>   0.5321429    0.6896825    0.6653704       0.5669108       0.6653704
+#>   0.5333333    0.7253968    0.6976190       0.5808598       0.6976190
 #>   Recall     Detection_Rate  Balanced_Accuracy
-#>   0.5517857  0.2940659       0.6366071        
-#>   0.5690476  0.3030891       0.6472222        
-#>   0.5297619  0.2820024       0.6232143        
-#>   0.5351190  0.2843834       0.6191468        
-#>   0.5291667  0.2819780       0.6137897        
+#>   0.6184524  0.3294872       0.6223214        
+#>   0.5732143  0.3057875       0.6179563        
+#>   0.5505952  0.2937241       0.6356151        
+#>   0.5321429  0.2840171       0.6109127        
+#>   0.5333333  0.2843346       0.6293651        
 #> 
 #> Accuracy was used to select the optimal model using the largest value.
-#> The final value used for the model was k = 6.
+#> The final value used for the model was k = 5.
 
 # Tuning object
 knn.ST_S$Tuning
@@ -151,45 +151,45 @@ knn.ST_S$Tuning
 #> 
 #> Pre-processing: centered (55), scaled (55) 
 #> Resampling: Cross-Validated (10 fold, repeated 3 times) 
-#> Summary of sample sizes: 127, 128, 128, 127, 126, 126, ... 
+#> Summary of sample sizes: 126, 127, 127, 127, 127, 128, ... 
 #> Resampling results across tuning parameters:
 #> 
 #>   k   logLoss    AUC        prAUC      Accuracy   Kappa      F1       
-#>    5  2.2616126  0.6500709  0.4828789  0.6260562  0.2572795  0.6009026
-#>    7  1.4423420  0.6460530  0.5016384  0.6289377  0.2653482  0.5986522
-#>    9  1.2328555  0.6360261  0.5097475  0.6247009  0.2577766  0.5951461
-#>   11  1.0782278  0.6340632  0.5203342  0.6095726  0.2262241  0.5750704
-#>   13  0.6905751  0.6438209  0.5202541  0.6143590  0.2375240  0.5794117
-#>   15  0.6884231  0.6386621  0.5269275  0.6119536  0.2314113  0.5749646
-#>   17  0.6793789  0.6402778  0.5203508  0.6068254  0.2211182  0.5725103
-#>   19  0.6735896  0.6417304  0.5173074  0.6117460  0.2347800  0.5645023
-#>   21  0.6639009  0.6502480  0.5136864  0.6093407  0.2294590  0.5623978
-#>   23  0.6628867  0.6429422  0.5271042  0.6024908  0.2168394  0.5522164
+#>    5  2.5209294  0.6518211  0.6703715  0.6327839  0.2710271  0.6098994
+#>    7  1.3466764  0.6298753  0.6486829  0.6229182  0.2531358  0.5959531
+#>    9  1.2784133  0.6040675  0.6266710  0.6038462  0.2169613  0.5745126
+#>   11  0.9451790  0.6134921  0.6321459  0.6074481  0.2257342  0.5678823
+#>   13  0.7705769  0.6250283  0.6371485  0.6101709  0.2291272  0.5794418
+#>   15  0.6790751  0.6372732  0.6474107  0.6205372  0.2514703  0.5862406
+#>   17  0.6788754  0.6214215  0.6341831  0.5947985  0.1993237  0.5589354
+#>   19  0.6737221  0.6161139  0.6328890  0.6077900  0.2273115  0.5640419
+#>   21  0.6677000  0.6218041  0.6441636  0.5960440  0.2038360  0.5587186
+#>   23  0.6673214  0.6153628  0.6424293  0.5839316  0.1792798  0.5474596
 #>   Sensitivity  Specificity  Pos_Pred_Value  Neg_Pred_Value  Precision
-#>   0.5541667    0.7047619    0.6948545       0.5858345       0.6948545
-#>   0.5398810    0.7277778    0.7046693       0.5854978       0.7046693
-#>   0.5315476    0.7293651    0.6987698       0.5804389       0.6987698
-#>   0.5172619    0.7119048    0.6892593       0.5665308       0.6892593
-#>   0.5172619    0.7238095    0.6871825       0.5720010       0.6871825
-#>   0.5119048    0.7214286    0.6844048       0.5691414       0.6844048
-#>   0.5166667    0.7055556    0.6712302       0.5682552       0.6712302
-#>   0.4898810    0.7476190    0.6959524       0.5685281       0.6959524
-#>   0.4851190    0.7468254    0.7012698       0.5632900       0.7012698
-#>   0.4720238    0.7476190    0.7046429       0.5555568       0.7046429
+#>   0.5505952    0.7253968    0.7003571       0.5909199       0.7003571
+#>   0.5333333    0.7253968    0.6976190       0.5808598       0.6976190
+#>   0.5101190    0.7126984    0.6792063       0.5600529       0.6792063
+#>   0.5065476    0.7253968    0.6964093       0.5724076       0.6964093
+#>   0.5238095    0.7103175    0.6808141       0.5758261       0.6808141
+#>   0.5255952    0.7325397    0.7050204       0.5865801       0.7050204
+#>   0.4988095    0.7047619    0.6713095       0.5568074       0.6713095
+#>   0.4892857    0.7444444    0.6976118       0.5589983       0.6976118
+#>   0.4988095    0.7103175    0.6719444       0.5555902       0.6719444
+#>   0.4952381    0.6888889    0.6536376       0.5484955       0.6536376
 #>   Recall     Detection_Rate  Balanced_Accuracy
-#>   0.5541667  0.2938706       0.6294643        
-#>   0.5398810  0.2867033       0.6338294        
-#>   0.5315476  0.2819414       0.6304563        
-#>   0.5172619  0.2748230       0.6145833        
-#>   0.5172619  0.2746398       0.6205357        
-#>   0.5119048  0.2722589       0.6166667        
-#>   0.5166667  0.2744811       0.6111111        
-#>   0.4898810  0.2603053       0.6187500        
-#>   0.4851190  0.2577411       0.6159722        
-#>   0.4720238  0.2507326       0.6098214        
+#>   0.5505952  0.2937241       0.6379960        
+#>   0.5333333  0.2843346       0.6293651        
+#>   0.5101190  0.2720879       0.6114087        
+#>   0.5065476  0.2698413       0.6159722        
+#>   0.5238095  0.2792308       0.6170635        
+#>   0.5255952  0.2795726       0.6290675        
+#>   0.4988095  0.2657631       0.6017857        
+#>   0.4892857  0.2606593       0.6168651        
+#>   0.4988095  0.2651038       0.6045635        
+#>   0.4952381  0.2632234       0.5920635        
 #> 
 #> Accuracy was used to select the optimal model using the largest value.
-#> The final value used for the model was k = 7.
+#> The final value used for the model was k = 5.
 ```
 
 > *Note the difference between Model Training and Tuning objects at the
@@ -323,7 +323,7 @@ Variable Importance for DHE
 ``` r
 svm.DHE$QualityMetrics
 #>      RMSE  Rsquared       MAE 
-#> 4.3359347 0.3971378 3.4593691
+#> 4.1181546 0.4498833 3.2874291
 svm.DHE$`Predicted vs. Actual Plot`
 ```
 
@@ -466,25 +466,26 @@ metrics.knn.ST_S <- getMetrics(y = data.test$ST_S,
 metrics.knn.ST_S
 #> $Metrics
 #>                            Metrics
-#> Accuracy                     0.695
-#> 95% CI              (0.561, 0.808)
+#> Accuracy                     0.712
+#> 95% CI              (0.579, 0.822)
 #> No Information Rate          0.525
-#> P-Value [Acc > NIR]    0.006076751
-#> Kappa                         0.39
+#> P-Value [Acc > NIR]     0.00272201
+#> Kappa                        0.425
 #> Sensitivity                  0.677
-#> Specificity                  0.714
+#> Specificity                  0.750
 #> 
 #> $CM
 #>    R  S
-#> R 21  8
-#> S 10 20
+#> R 21  7
+#> S 10 21
 ```
 
 ## getMetricsPCA()
 
 Please run below code chunk to test
-[`getMetricsPCA()`](../reference/getMetricsPCA.md) on any model rutrned
-by [`tuneTrain()`](../reference/tuneTrain.md).
+[`getMetricsPCA()`](https://icarda.github.io/icardaFIGSr/reference/getMetricsPCA.md)
+on any model rutrned by
+[`tuneTrain()`](https://icarda.github.io/icardaFIGSr/reference/tuneTrain.md).
 
 ``` r
 
@@ -525,27 +526,27 @@ metrics.all
 metrics.all[1,1]
 #> [[1]]
 #>                            Metrics
-#> Accuracy                     0.695
-#> 95% CI              (0.561, 0.808)
+#> Accuracy                     0.712
+#> 95% CI              (0.579, 0.822)
 #> No Information Rate          0.525
-#> P-Value [Acc > NIR]    0.006076751
-#> Kappa                         0.39
+#> P-Value [Acc > NIR]     0.00272201
+#> Kappa                        0.425
 #> Sensitivity                  0.677
-#> Specificity                  0.714
+#> Specificity                  0.750
 ```
 
 ``` r
 metrics.all[2,1]
 #> [[1]]
 #>    R  S
-#> R 21  8
-#> S 10 20
+#> R 21  7
+#> S 10 21
 ```
 
-## make_prediction()
+## makePrediction()
 
-[`make_prediction()`](../reference/make_prediction.md) returns
-predictions or classes probabilities and corresponding plots.
+[`makePrediction()`](https://icarda.github.io/icardaFIGSr/reference/makePrediction.md)
+returns predictions or classes probabilities and corresponding plots.
 
 ``` r
 # Make prediction for septoriaDurumWC using the previous tuning model knn.ST_S$Tuning
@@ -554,13 +555,13 @@ data("septoriaDurumWC")
 
 septoriaDurumWC <- as.data.frame(septoriaDurumWC)
 
-knn.pred <- make_prediction(newdata = septoriaDurumWC,
+knn.pred <- makePrediction(newdata = septoriaDurumWC,
                                       y='ST_S',
                                       model = knn.ST_S$Tuning,
                                       positive = "R",
                                       auc = TRUE)
 
 names(knn.pred)
-#> [1] "ClassProbabilities"     "ClassProbabilitiesPlot" "ROC_Curves"            
-#> [4] "AUC"
+#> [1] "ClassProbabilities"     "AUC"                    "ROC_Curves"            
+#> [4] "AUC_HandTill"           "ClassProbabilitiesPlot"
 ```

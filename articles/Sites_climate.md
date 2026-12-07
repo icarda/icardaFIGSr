@@ -2,11 +2,11 @@
 
 ## getDaily()
 
-[`getDaily()`](../reference/getDaily.md) retrieves daily climate Data
-from ICARDA Genebank database given a vector of `site_codes` and a
-vector of `climate variables` among possible choices. This example
-demonstrates how to use the function to retrieve average daily
-temperature (tavg) for a subset of sites.
+[`getDaily()`](https://icarda.github.io/icardaFIGSr/reference/getDaily.md)
+retrieves daily climate Data from ICARDA Genebank database given a
+vector of `site_codes` and a vector of `climate variables` among
+possible choices. This example demonstrates how to use the function to
+retrieve average daily temperature (tavg) for a subset of sites.
 
 ``` r
 library(icardaFIGSr)
@@ -18,9 +18,9 @@ daily <- getDaily(sites = levels(as.factor(durum$SiteCode)),
 
 ## extractWcdata()
 
-[`extractWCdata()`](../reference/extractWCdata.md) extracts monthly
-historical climate data from WorldClim v2.1 for the specified climate
-variable(s) and sites.
+[`extractWCdata()`](https://icarda.github.io/icardaFIGSr/reference/extractWCdata.md)
+extracts monthly historical climate data from WorldClim v2.1 for the
+specified climate variable(s) and sites.
 
 ``` r
 library(icardaFIGSr)

@@ -63,7 +63,8 @@ Data frame of accession passport data by crop or accession numbers.
 
 ## Details
 
-Available crops can be retrieved using [`getCrops`](getCrops.md).
+Available crops can be retrieved using
+[`getCrops`](https://icarda.github.io/icardaFIGSr/reference/getCrops.md).
 
 ## Author
 
@@ -73,7 +74,8 @@ Khadija Aouzal, Amal Ibnelhobyb, Zakaria Kehel, Fawzy Nawar
 
 ``` r
 if (FALSE) { # \dontrun{
- # Obtain accession data for durum wheat
- durum <- getAccessions(crop = 'Durum wheat', coor = TRUE)
- } # }
+# Requires an ICARDA Genebank account (you are prompted to log in)
+# Obtain accession data for durum wheat
+durum <- getAccessions(crop = 'Durum wheat', coor = TRUE)
+} # }
 ```

@@ -17,7 +17,8 @@ getTraitsData(IG, traitID)
 
 - traitID:
 
-  Unique identifier of trait (from [`getTraits`](getTraits.md)).
+  Unique identifier of trait (from
+  [`getTraits`](https://icarda.github.io/icardaFIGSr/reference/getTraits.md)).
 
 ## Value
 
@@ -27,7 +28,8 @@ accessions given in `IG`.
 ## Details
 
 Valid inputs for `traitID` can be fetched using the
-[`getTraits`](getTraits.md) function.
+[`getTraits`](https://icarda.github.io/icardaFIGSr/reference/getTraits.md)
+function.
 
 ## Author
 
@@ -37,11 +39,10 @@ Khadija Aouzal, Amal Ibnelhobyb, Zakaria Kehel, Fawzy Nawar
 
 ``` r
 if (FALSE) { # \dontrun{
-if(interactive()){
- # Check trait ID for septoria and get septoria data for durum wheat
- durum <- getAccessions(crop = 'Durum wheat', coor = TRUE)
- durumTraits <- getTraits(crop = 'Durum wheat')
- septoria <- getTraitsData(IG = durum$AccessionNumber, traitID = 145)
- }
+# Requires an ICARDA Genebank account (you are prompted to log in)
+# Check trait ID for septoria and get septoria data for durum wheat
+durum <- getAccessions(crop = 'Durum wheat', coor = TRUE)
+durumTraits <- getTraits(crop = 'Durum wheat')
+septoria <- getTraitsData(IG = durum$AccessionNumber, traitID = 145)
 } # }
 ```

@@ -95,11 +95,14 @@ mapAccessions(df = durum, long = "Longitude", lat = "Latitude", y = "PopulationT
 
 More details and examples are available as vignettes:
 
-1.  [Accessing Crop-Related Data](articles/CropData.md):
-    [`vignette("CropData")`](articles/CropData.md)
-2.  [Predictive Modeling using tuneTrain()](articles/ML_Workflows.md):
+1.  [Accessing Crop-Related
+    Data](https://icarda.github.io/icardaFIGSr/articles/CropData.md):
+    [`vignette("CropData")`](https://icarda.github.io/icardaFIGSr/articles/CropData.md)
+2.  [Predictive Modeling using
+    tuneTrain()](https://icarda.github.io/icardaFIGSr/articles/ML_Workflows.md):
     `vignette(ML_Workflows)`
-3.  [Extracting Sites Climate Data](articles/Sites_climate.md):
+3.  [Extracting Sites Climate
+    Data](https://icarda.github.io/icardaFIGSr/articles/Sites_climate.md):
     `vignette(Sites_climate)`
 
 To view vignettes locally:

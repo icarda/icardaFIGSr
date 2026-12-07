@@ -6,7 +6,7 @@ specific geographic locations provided in a data frame.
 ## Usage
 
 ``` r
-extractWCdata(sites, long, lat, var, res = 2.5)
+extractWCdata(sites, long, lat, var, res = 2.5, path = NULL)
 ```
 
 ## Arguments
@@ -33,6 +33,17 @@ extractWCdata(sites, long, lat, var, res = 2.5)
   Numeric. Spatial resolution in minutes of a degree. Options are 0.5,
   2.5, 5, or 10. Default is 2.5.
 
+- path:
+
+  Character. Folder where WorldClim files are downloaded (and reused if
+  already present); files are stored in its `climate/` subfolder, as
+  done by
+  [`geodata::worldclim_global`](https://rspatial.github.io/geodata/reference/worldclim.html).
+  If `NULL` (default), in an interactive session you are asked whether
+  to use the working directory; otherwise
+  [`tempdir()`](https://rdrr.io/r/base/tempfile.html) is used, and the
+  files are deleted at the end of the R session.
+
 ## Value
 
 A `data.frame` merging the original `sites` data with the extracted
@@ -54,7 +65,8 @@ Tamara Ortiz
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+# \donttest{
+# Downloads WorldClim data
 # Define coordinates
 my_sites <- data.frame(
   site_id = 1:3,
@@ -62,7 +74,9 @@ my_sites <- data.frame(
   lat = c(25, 40, 59)
 )
 
-# Extract bioclimatic variables
-clim_data <- extractWCdata(my_sites, long = "lon", lat = "lat", var = "bio")
-} # }
+# Extract bioclimatic variables (10 minutes resolution: smallest download)
+clim_data <- extractWCdata(my_sites, long = "lon", lat = "lat", var = "bio",
+                           res = 10, path = tempdir())
+#> Cached as: /tmp/RtmpPYqBeV/climate/wc2.1_10m//wc2.1_10m_bio.zip
+# }
 ```

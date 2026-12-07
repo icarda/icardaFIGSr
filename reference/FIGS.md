@@ -20,7 +20,5 @@ A data frame with 201 rows and 15 variables
 ## Examples
 
 ``` r
-if(interactive()){
- data("FIGS")
-}
+data("FIGS")
 ```

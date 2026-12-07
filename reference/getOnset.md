@@ -45,13 +45,15 @@ sites specified in `sites`.
 
 ## Details
 
-Similar to [`getDaily`](getDaily.md) except the extracted data is based
-on 365 days starting from the onset of planting.
+Similar to
+[`getDaily`](https://icarda.github.io/icardaFIGSr/reference/getDaily.md)
+except the extracted data is based on 365 days starting from the onset
+of planting.
 
 ## See also
 
 [`dcast`](https://rdrr.io/pkg/reshape2/man/cast.html),
-[`getCrops`](getCrops.md)
+[`getCrops`](https://icarda.github.io/icardaFIGSr/reference/getCrops.md)
 
 ## Author
 
@@ -61,6 +63,7 @@ Khadija Aouzal, Amal Ibnelhobyb, Zakaria Kehel, Bancy Ngatia
 
 ``` r
 if (FALSE) { # \dontrun{
+ # Requires an ICARDA Genebank account (you are prompted to log in)
  # Extract onset data for durum wheat
  durum <- getAccessions(crop = 'Durum wheat', coor = FALSE)
  onset <- getOnset(sites = unique(durum$SiteCode), crop = 'ICDW',

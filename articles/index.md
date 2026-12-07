@@ -1,8 +1,10 @@
 # Articles
 
-### All vignettes
+### Vignettes
 
-- [Accessing Crop-Related Data](CropData.md):
-- [Predictive Modeling using tuneTrain()](ML_Workflows.md):
-- [Extracting Sites Climate Data](Sites_climate.md):
-- [icardaFIGSr tutorial](vignette.md):
+- [Accessing Crop-Related
+  Data](https://icarda.github.io/icardaFIGSr/articles/CropData.md):
+- [Extracting Sites Climate
+  Data](https://icarda.github.io/icardaFIGSr/articles/Sites_climate.md):
+- [Predictive Modeling using
+  tuneTrain()](https://icarda.github.io/icardaFIGSr/articles/ML_Workflows.md):

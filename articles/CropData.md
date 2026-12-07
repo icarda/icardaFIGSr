@@ -11,14 +11,14 @@ examples of fetching key data.
 
 ### getCrops()
 
-[`getCrops()`](../reference/getCrops.md) retrieves a list of crop names
-and their corresponding codes.
+[`getCrops()`](https://icarda.github.io/icardaFIGSr/reference/getCrops.md)
+retrieves a list of crop names and their corresponding codes.
 
 ### getAccessions()
 
-[`getAccessions()`](../reference/getAccessions.md) returns the passport
-data of accessions for a specified crop or a list of accession numbers.
-The retrieved passport descriptors include:
+[`getAccessions()`](https://icarda.github.io/icardaFIGSr/reference/getAccessions.md)
+returns the passport data of accessions for a specified crop or a list
+of accession numbers. The retrieved passport descriptors include:
 
 - **IG:** Accession number, the unique identifier for accessions within
   a genebank.
@@ -41,9 +41,9 @@ The retrieved passport descriptors include:
 
 ### getTraits()
 
-[`getTraits()`](../reference/getTraits.md) returns a dataframe for each
-specified crop describing the available traits ontologies. The dataframe
-includes:
+[`getTraits()`](https://icarda.github.io/icardaFIGSr/reference/getTraits.md)
+returns a dataframe for each specified crop describing the available
+traits ontologies. The dataframe includes:
 
 - **Id:** A unique identifier for each trait associated with the crop.
 - **Trait:** The trait name being measured or observed (e.g., ‘Days to
@@ -54,22 +54,25 @@ includes:
 
 ### getTraitsData()
 
-[`getTraitsData()`](../reference/getTraitsData.md) returns the observed
-values for a specified trait and a list of accession numbers.
+[`getTraitsData()`](https://icarda.github.io/icardaFIGSr/reference/getTraitsData.md)
+returns the observed values for a specified trait and a list of
+accession numbers.
 
 ### getOnset()
 
-[`getOnset()`](../reference/getOnset.md) extracts daily values of
-climatic variables based on Onset of Planting for sites available in the
-ICARDA Genebank database. Each variable will have 365 values for each
-day of the (onset) year beginning with planting day.
+[`getOnset()`](https://icarda.github.io/icardaFIGSr/reference/getOnset.md)
+extracts daily values of climatic variables based on Onset of Planting
+for sites available in the ICARDA Genebank database. Each variable will
+have 365 values for each day of the (onset) year beginning with planting
+day.
 
 ### getGrowthPeriod()
 
-[`getGrowthPeriod()`](../reference/getGrowthPeriod.md) calculates
-growing degree days (GDD), cumulative GDD, and the length of growth
-stages for various crops using onset data from
-[`getOnset()`](../reference/getOnset.md) function.
+[`getGrowthPeriod()`](https://icarda.github.io/icardaFIGSr/reference/getGrowthPeriod.md)
+calculates growing degree days (GDD), cumulative GDD, and the length of
+growth stages for various crops using onset data from
+[`getOnset()`](https://icarda.github.io/icardaFIGSr/reference/getOnset.md)
+function.
 
 ## Examples
 
@@ -185,10 +188,12 @@ to the final output which contains the `coefficient of variation` of the
 variable of interest.  
 In the example below, we use site codes from durumWC dataset, specify
 ICDW (durum wheat) as crop code (use
-[`getCrops()`](../reference/getCrops.md) function to list available
-cropCodes for your crop of interest), and specify `c('tavg','prec')` as
-the climate variables. Please refer to the documentation using
-[`?getOnset`](../reference/getOnset.md) for more details.  
+[`getCrops()`](https://icarda.github.io/icardaFIGSr/reference/getCrops.md)
+function to list available cropCodes for your crop of interest), and
+specify `c('tavg','prec')` as the climate variables. Please refer to the
+documentation using
+[`?getOnset`](https://icarda.github.io/icardaFIGSr/reference/getOnset.md)
+for more details.  
 
 ``` r
 library(icardaFIGSr)
@@ -215,8 +220,8 @@ onset.climcv <- onset[[3]]
 
 ### Growth Period Data
 
-[`getGrowthPeriod()`](../reference/getGrowthPeriod.md) returns a list of
-three dataframes:
+[`getGrowthPeriod()`](https://icarda.github.io/icardaFIGSr/reference/getGrowthPeriod.md)
+returns a list of three dataframes:
 
 1.  Growth_Period: contains `sitecode`, `onset`, lengths of
     `growth stages` (expressed in days), and `Cycle` which is the sum of

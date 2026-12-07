@@ -17,9 +17,7 @@ More details about the climate data can be found here
 ## Examples
 
 ``` r
-if(interactive()){
- # Load durum wheat Days to Heading data with climatic variables
- # obtained from WorldClim database
- data("DurumWheatDHEWC")
- }
+# Load durum wheat Days to Heading data with climatic variables
+# obtained from WorldClim database
+data("DurumWheatDHEWC")
 ```

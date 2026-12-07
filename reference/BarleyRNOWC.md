@@ -17,9 +17,7 @@ More details about the climate data can be found here
 ## Examples
 
 ``` r
-if(interactive()){
- # Load barley Kernel Row Number data with climatic variables
- # obtained from WorldClim
- data("BarleyRNOWC")
- }
+# Load barley Kernel Row Number data with climatic variables
+# obtained from WorldClim
+data("BarleyRNOWC")
 ```

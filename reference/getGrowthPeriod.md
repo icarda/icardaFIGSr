@@ -74,6 +74,7 @@ Chafik Analy, Khadija Aouzal, Zakaria Kehel, Bancy Ngatia
 
 ``` r
 if (FALSE) { # \dontrun{
+ # Downloads ICARDA onset data
  # Calculate GDD for durum wheat
  data(durumDaily)
 

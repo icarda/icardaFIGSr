@@ -16,8 +16,6 @@ climatic variables (tmin, tmax, precipitation and relative humidity)
 ## Examples
 
 ``` r
-if(interactive()){
- # Load durum wheat data with their daily climatic variables
- data("durumDaily")
-}
+# Load durum wheat data with their daily climatic variables
+data("durumDaily")
 ```

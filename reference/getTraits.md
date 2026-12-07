@@ -27,9 +27,8 @@ Khadija Aouzal, Amal Ibnelhobyb, Zakaria Kehel, Fawzy Nawar
 
 ``` r
 if (FALSE) { # \dontrun{
-if(interactive()){
- # Get traits for bread wheat
- breadTraits <- getTraits(crop = 'Bread wheat')
- }
+# Requires an ICARDA Genebank account (you are prompted to log in)
+# Get traits for bread wheat
+breadwheatTraits <- getTraits(crop = 'Bread wheat')
 } # }
 ```

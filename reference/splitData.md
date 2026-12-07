@@ -1,6 +1,16 @@
 # Splitting Data
 
-this function splits the Data into Train and Test Sets, it returns a
+**\[deprecated\]**
+
+`splitData()` is deprecated:
+[`tuneTrain()`](https://icarda.github.io/icardaFIGSr/reference/tuneTrain.md)
+and
+[`modelingSummary()`](https://icarda.github.io/icardaFIGSr/reference/modelingSummary.md)
+split the data internally and return the training and test sets. To
+split data for your own models, use
+[`caret::createDataPartition()`](https://rdrr.io/pkg/caret/man/createDataPartition.html).
+
+This function splits the Data into Train and Test Sets, it returns a
 list containing two data frames for the train and test sets.
 
 ## Usage
@@ -63,14 +73,16 @@ Zakaria Kehel, Bancy Ngatia
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
- # Split the data into 70/30 train and test sets for factor y
- data(septoriaDurumWC)
- split.data <- splitData(septoriaDurumWC, seed = 1234,
-                         y = 'ST_S', p = 0.7)
+# Split the data into 70/30 train and test sets for factor y
+data(septoriaDurumWC)
+split.data <- splitData(septoriaDurumWC, seed = 1234,
+                        y = 'ST_S', p = 0.7)
+#> Warning: `splitData()` was deprecated in icardaFIGSr 2.0.0.
+#> ℹ Please use `tuneTrain()` instead.
+#> ℹ `tuneTrain()` splits the data internally and returns the training and test
+#>   sets. To split data for your own models, use `caret::createDataPartition()`.
 
- # Get training and test sets from list object returned
- trainset <- split.data$trainset
- testset <- split.data$testset
-} # }
+# Get training and test sets from list object returned
+trainset <- split.data$trainset
+testset <- split.data$testset
 ```

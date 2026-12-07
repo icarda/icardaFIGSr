@@ -18,8 +18,6 @@ and evaluation for Septoria Tritici.
 ## Examples
 
 ``` r
-if(interactive()){
- #Load durum wheat data with septoria scores and climatic variables obtained from WorldClim
- data("septoriaDurumWC")
-}
+#Load durum wheat data with septoria scores and climatic variables obtained from WorldClim
+data("septoriaDurumWC")
 ```

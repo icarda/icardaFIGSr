@@ -1,5 +1,16 @@
 # Performance Measures with PCA pre-processing
 
+**\[deprecated\]**
+
+`getMetricsPCA()` is deprecated:
+[`caret::predict.train()`](https://rdrr.io/pkg/caret/man/predict.train.html)
+applies PCA pre-processing automatically, and the performance measures
+of a model are returned by
+[`tuneTrain()`](https://icarda.github.io/icardaFIGSr/reference/tuneTrain.md)
+(`ModelQuality`). Use
+[`modelingSummary()`](https://icarda.github.io/icardaFIGSr/reference/modelingSummary.md)
+to compare several models.
+
 getMetricsPCA allows to obtain performance measures from Confusion
 Matrix for algorithms with PCA pre-processing. It returns a data frame
 containing performance measures from the confusion matrix given by the
@@ -40,9 +51,10 @@ value.
 ## Details
 
 Works with target variables that have two, three, four, six or eight
-classes. Similar to [`getMetrics`](getMetrics.md) but used in the case
-where models have been run with PCA specified as an option for the
-`preProcess` argument in the `train` function of `caret`.
+classes. Similar to
+[`getMetrics`](https://icarda.github.io/icardaFIGSr/reference/getMetrics.md)
+but used in the case where models have been run with PCA specified as an
+option for the `preProcess` argument in the `train` function of `caret`.
 
 ## See also
 

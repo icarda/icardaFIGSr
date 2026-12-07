@@ -16,8 +16,6 @@ The data includes the site unique identifier, longitude, latitude and 55
 ## Examples
 
 ``` r
-if(interactive()){
- # Load durum wheat data with world climatic variables obtained from WorldClim database
- data("durumWC")
- }
+# Load durum wheat data with world climatic variables obtained from WorldClim database
+data("durumWC")
 ```
