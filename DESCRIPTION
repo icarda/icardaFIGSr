@@ -18,7 +18,7 @@ Description: The 'icardaFIGSr' package provides tools for running the
     Focused Identification of the Germplasm Strategy (FIGS).  This
     strategy helps create optimal subsets from genebank collections for
     research and breeding purposes.
-URL: https://github.com/icarda/icardaFIGSr
+URL: https://icarda.github.io/icardaFIGSr/, https://github.com/icarda/icardaFIGSr
 BugReports: https://github.com/icarda/icardaFIGSr/issues
 License: MIT + file LICENSE
 Depends:

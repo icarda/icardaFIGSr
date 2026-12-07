@@ -1,8 +1,6 @@
-# Title of the package site
-pkgdown:
-  as_is: true
-  title: "icardaFIGSr"
-  url: "https://github.com/icarda/icardaFIGSr"
+# Package website
+url: https://icarda.github.io/icardaFIGSr/
+title: "icardaFIGSr"
 
 # Build options
 template:
@@ -25,7 +23,8 @@ navbar:
       - "articles"
       - "news"
     right:
-      - "https://github.com/icarda/icardaFIGSr"
+      - "search"
+      - "github"
 
 # Specify where articles (vignettes) are located
 articles:
@@ -34,17 +33,6 @@ articles:
       - CropData
       - Sites_climate
       - ML_Workflows
-      
-
-
-# Additional datasets to include in the reference
-datasets:
-  - BarleyRNOWC
-  - DurumWheatDHEWC
-  - FIGS
-  - durumDaily
-  - durumWC
-  - septoriaDurumWC
 
 # Reference section for functions and datasets
 reference:
