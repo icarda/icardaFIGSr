@@ -1,327 +1,258 @@
 ---
-title: "Predictive Modeling using tuneTrain()"
+title: "Predictive modeling workflow: tuneTrain, modelingSummary and makePrediction"
 author: "Chafik Analy, Khadija Aouzal, Zakaria Kehel"
 date: "`r Sys.Date()`"
-output: 
+output:
   rmarkdown::html_vignette:
     self_contained: true
 vignette: >
-  %\VignetteIndexEntry{Predictive Modeling using tuneTrain()}
+  %\VignetteIndexEntry{Predictive modeling workflow: tuneTrain, modelingSummary and makePrediction}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
-description: >
 ---
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
-  fig.height = 6, fig.width = 7,
+  fig.height = 5, fig.width = 7,
   collapse = TRUE,
   comment = "#>",
   warning = FALSE, message = FALSE
 )
 ```
 
-### Binary classification: balanced data
+## 1. Overview
 
-`septoriaDurumWC` dataset is used to illustrate the binary classification of balanced data. This dataset includes monthly data for 3 climatic variables (tmin, tmax and precipitation), 19 bioclimatic variables and evaluation of durum wheat accessions for Septoria Tritici. 
+In FIGS, a model learns the relationship between the environment of the collecting sites of evaluated accessions and a trait, and is then used to identify the most promising accessions among those not yet evaluated. `icardaFIGSr` covers this in three steps:
 
-The response to Septoria Tritici is labeled as `R` for `Resistant` and `S` for `Susceptible`.
+```
+             data (evaluated accessions)
+                         |
+                         v
+   tuneTrain()          train and tune one model
+                         |
+                         v
+   modelingSummary()    compare several methods, choose the best one
+                         |
+                         v
+   makePrediction()     evaluate it on the test set,
+                        then predict new unseen values (unevaluated accessions)
+```
 
-* **R (Resistant):** represents samples/observations that are resistant to Septoria. This level indicates the wheat genotypes or environmental conditions where Septoria's impact is minimal or absent.
-* **S (Susceptible):** represents samples/observations that are susceptible to Septoria. This level indicates the wheat genotypes or environmental conditions where Septoria's impact is significant.
+* **`tuneTrain()`** splits the data into a training set and a test set, tunes the model hyperparameters with cross-validation on the training set, and reports the model performance on the test set.
+* **`modelingSummary()`** runs `tuneTrain()` for several methods on the same split and the same cross-validation folds, and ranks them.
+* **`makePrediction()`** applies the chosen model to new data: in *evaluation mode* when the observed values are known (e.g. the test set), in *prediction mode* otherwise (unseen observations).
+
+A key rule: **the model is chosen on the cross-validation results, and evaluated once on the test set**. The test set is never used to train or choose the model, so its results are an unbiased estimate of the performance on unseen values.
+
+Section 2 walks through the whole workflow on a binary classification task. Section 3 shows what changes for multiclass classification and regression.
+
+To keep this vignette quick to build, models are tuned with 5-fold cross-validation repeated twice (`number = 5, repeats = 2`) and 5 candidate values per hyperparameter (`length = 5`). For real analyses, the defaults (10-fold cross-validation repeated 10 times, 10 candidate values) give more stable results.
 
 ```{r}
 library(icardaFIGSr)
-library(dplyr)
-library(pROC)
-library(caret)
+```
 
-# Load data sample
+## 2. The workflow: binary classification
+
+The `septoriaDurumWC` dataset contains durum wheat accessions evaluated for Septoria tritici blotch (`ST_S`: `R` = resistant, `S` = susceptible), with climatic variables of their collecting sites (monthly minimum and maximum temperature and precipitation, and bioclimatic variables). The aim is to identify the accessions most likely to be resistant.
+
+```{r}
 data("septoriaDurumWC")
-
-# Check data is balanced
-septoriaDurumWC |>
-  count(ST_S)
-
-## Run binary classification of ST_S with balanced data
-knn.ST_S <- tuneTrain(data = as.data.frame(septoriaDurumWC),
-                      y =  'ST_S',
-                      method = 'knn', # using knn algorithm
-                      summary = multiClassSummary, # Important for classification tasks
-                      repeats = 3)
+table(septoriaDurumWC$ST_S)
 ```
 
-Let's explore the results..
+### 2.1 Train and tune a model: `tuneTrain()`
 
-```{r, fig.cap = "Class Probabilities for ST_S using KNN"}
-# Plot class probabilities
-knn.ST_S$ClassProbabilitiesPlot
+`y` is a factor, so `tuneTrain()` performs a classification. `positive = "R"` sets the class of interest, used for the confusion matrix and the ROC curve.
 
+```{r}
+knn.ST_S <- tuneTrain(data = septoriaDurumWC,
+                      y = "ST_S",
+                      method = "knn",
+                      positive = "R",
+                      number = 5, repeats = 2, length = 5)
 ```
 
-```{r, fig.cap = "Roc Plot for ST_S using KNN"}
-# ROC plot
+The model performance on the test set:
+
+```{r}
+knn.ST_S$ModelQuality
 knn.ST_S$AUC
-knn.ST_S$ROC_Curves
-
 ```
 
-```{r, fig.cap = "Variable Importance for ST_S using KNN"}
-# Variable importance
+```{r, fig.cap = "ROC curve of the KNN model on the test set"}
+knn.ST_S$ROC_Curves
+```
+
+The climatic variables that contribute most to the model:
+
+```{r, fig.height = 7, fig.cap = "Variable importance of the KNN model"}
 knn.ST_S$VariableImportance
 ```
 
-
-```{r} 
-# Model quality
-knn.ST_S$ModelQuality
-
-# Training object
-knn.ST_S$Training
-
-# Tuning object
-knn.ST_S$Tuning
-
-```
-   
-```r 
-# You can also access the training and testing datasets from the resulted list
-knn.ST_S$`Training Data`
-knn.ST_S$`Test Data` 
-```
-
-### Binary classification: imbalanced data
-
-`BarleyRNOWC` dataset is used to illustrate the binary classification of imbalanced data, with the purpose of modeling the response classification of barley Kernel row number type to climate variables. 
-
-The response variable RNO categorizes barley into the following levels:
-
-* **1 (Six-rowed):** represents barley genotypes with six distinct rows of kernels on the spike.
-* **2 (Two-rowed):** represents barley genotypes with two distinct rows of kernels on the spike.
-* **3 (Two-rowed - rudimentary florets):** represents two-rowed barley with underdeveloped or rudimentary florets.
-* **4 (Irregular lateral florets):** represents barley genotypes with irregularly developed lateral florets on the spike.
-* **5 (Irregular: 2 and 6 rows):** represents heterogeneous genotypes showing spikes with both two-rowed and six-rowed characteristics.
-* **10 (Heterogeneous):** represents a genetically diverse group with mixed spike structures.
-
-For this example, we use only the first 2 categories : `six-rowed` (1) and `two-rowed` (2).
+Tuning is done in two stages: a coarse search over `length` candidate values (returned as `Tuning`), then, for KNN, random forest, SVM and neural networks, a refined search around the best value (returned as `Training`). `Training` is the final model: all the results above come from it.
 
 ```{r}
-# Load sample data
-data(BarleyRNOWC)
-
-# Count classes for data imbalance check
-BarleyRNOWC %>%
-  count(RNO)
-
-## Binary classification of RNO
-rf.RNO <- tuneTrain(data = BarleyRNOWC,
-                      y = 'RNO',
-                      method = 'rf',
-                      summary = multiClassSummary,
-                      imbalanceMethod = "up",
-                      process = c("scale", "center"),
-                      repeats = 3)
-
-# same outputs of binary classification task
-names(rf.RNO)
+knn.ST_S$Tuning$bestTune
+knn.ST_S$Training$bestTune
 ```
 
-```{r, fig.cap = "Class Probabilities for RNO using Random Forest"}
-## Plot class probabilities
-rf.RNO$ClassProbabilitiesPlot
+### 2.2 Compare methods: `modelingSummary()`
 
-```
-
-```{r, fig.cap = "Roc Plot for RNO using Random Forest"}
-## ROC plot
-rf.RNO$AUC
-rf.RNO$ROC_Curves
-
-```
-
-```{r, fig.cap = "Variable Importance for RNO using Random Forest"}
-## Variable importance
-rf.RNO$VariableImportance
-```
-
-### Regression
-
-`DurumWheatDHEWC` dataset is designed for modeling climate impacts on the days to heading (DHE) of durum wheat. It contains multiple columns representing climate variables, which are used as predictors, and a numeric response variable, DHE, which indicates the number of days required for durum wheat to reach the heading stage.
+`modelingSummary()` trains several methods with `tuneTrain()` and ranks them on the cross-validation results. All models share the same training/test split and the same cross-validation folds, so they are compared fold by fold. With the same settings and seed, its KNN model is the same as `knn.ST_S`.
 
 ```{r}
-# Load sample data for regression task
+models.ST_S <- modelingSummary(data = septoriaDurumWC,
+                               y = "ST_S",
+                               methods = c("knn", "rf", "svmLinear2"),
+                               metric = "AUC",
+                               positive = "R",
+                               number = 5, repeats = 2, length = 5)
+models.ST_S$Ranking
+```
+
+`CV_Mean` and `CV_SD` are the mean and standard deviation of the AUC across the cross-validation folds, used for the ranking. The test-set metrics (`Test_` columns) are given for information only.
+
+```{r, fig.height = 3.5, fig.cap = "AUC of each model across the cross-validation folds"}
+models.ST_S$RankingPlot
+```
+
+The paired comparison tests whether the differences in AUC between models are significant (estimates above the diagonal, adjusted p-values below it). When they are not, the models perform similarly, and the simpler or faster one can be preferred.
+
+```{r}
+summary(models.ST_S$CVDifferences)
+```
+
+Each element of `Models` is a complete `tuneTrain()` result. We keep the best-ranked one, **`r models.ST_S$BestMethod`**:
+
+```{r}
+best <- models.ST_S$Models[[models.ST_S$BestMethod]]
+```
+
+### 2.3 Evaluate the chosen model: `makePrediction()`, evaluation mode
+
+The test set contains the observed scores, so `makePrediction()` compares the predictions with them and, with `auc = TRUE`, returns the ROC curve and AUC.
+
+```{r}
+best.eval <- makePrediction(newdata = best$`Test Data`,
+                            y = "ST_S",
+                            model = best$Training,
+                            positive = "R",
+                            auc = TRUE)
+
+table(Predicted = best.eval$Predictions, Observed = best$`Test Data`$ST_S)
+best.eval$AUC
+```
+
+```{r, fig.cap = "Predicted probabilities of each class on the test set"}
+best.eval$ClassProbabilitiesPlot
+```
+
+### 2.4 Predict scores for unevaluated accessions: `makePrediction()`, prediction mode
+
+For accessions that have not been evaluated, `y` is not given (or is not a column of `newdata`). Here the test set accessions, without their scores, play the role of new accessions. `makePrediction()` checks that all the predictors used by the model are in `newdata`.
+
+```{r}
+new_accessions <- best$`Test Data`
+new_accessions$ST_S <- NULL
+
+best.new <- makePrediction(newdata = new_accessions, model = best$Training)
+table(best.new$Predictions)
+```
+
+The class probabilities rank the accessions, from the most to the least likely to be resistant: the top of the list is the FIGS subset to evaluate first.
+
+```{r}
+ranked <- cbind(new_accessions, best.new$ClassProbabilities)
+head(ranked[order(ranked$R, decreasing = TRUE), c("R", "S")], 10)
+```
+
+## 3. Other tasks
+
+The workflow is the same for other tasks; only the target variable and the evaluation metrics change. The `DurumWheatDHEWC` dataset contains the days to heading (`DHE`) of durum wheat accessions, with the climatic variables of their collecting sites.
+
+```{r}
 data("DurumWheatDHEWC")
-
-## Regression of DHE (days to heading)
-svm.DHE <- tuneTrain(data = DurumWheatDHEWC,
-                      y =  'DHE',
-                      method = 'svmLinear2',
-                      summary = defaultSummary,
-                      repeats = 3)
-
-# Regression outputs
-names(svm.DHE)
+summary(DurumWheatDHEWC$DHE)
 ```
 
-```{r, fig.cap = "Variable Importance for DHE"}
-svm.DHE$VariableImportance
+### 3.1 Multiclass classification
 
-```
-
-```{r, fig.cap = "Predicted vs Actual DHE"}
-svm.DHE$QualityMetrics
-svm.DHE$`Predicted vs. Actual Plot`
-
-```
-
-```{r, fig.cap = "Residuals vs predicted DHE"}
-svm.DHE$`Residuals vs. Predicted Plot`
-
-```
-
-### Multiclass classification
-
-In this case, we use the same `DurumWheatDHEWC` dataset to create days to heading classes variable (DHE_Class) to fit a multiclass model. DHE_classes are descibed as follows:
-
-* **1 (Early):** Represents samples/observations with early days to heading, indicating adaptability to shorter growing seasons or favorable early-season conditions.
-* **2 (Intermediate):** Represents samples/observations with moderate days to heading, indicating typical or average responses under given environmental conditions.
-* **3 (Late):** Represents samples/observations with late days to heading, suggesting adaptability to longer growing seasons or late-season conditions.
-
-```{r} 
-# Create DHE Classes from DurumWheatDHEWC dataset
-DurumWheatDHEWC$DHE_class <- ifelse(
-  DurumWheatDHEWC$DHE <= 172, "1",
-  ifelse(DurumWheatDHEWC$DHE <= 180, "2", "3")
- )
- 
-# Convert to factor 
-DurumWheatDHEWC$DHE_class <- factor(DurumWheatDHEWC$DHE_class)
-   
-# Count classes for data imbalance check
-DurumWheatDHEWC %>%
-   count(DHE_class)
-
-```
+The days to heading are grouped into three classes: `1` (early, 172 days or less), `2` (intermediate, 173 to 180 days) and `3` (late, more than 180 days). `DHE` itself is removed from the predictors, since the classes are derived from it.
 
 ```{r}
-## Run Multiclass Classification
-# DHE is removed from the predictors: DHE_class is derived from it
-rf.DHE_class <- tuneTrain(data = dplyr::select(DurumWheatDHEWC, -DHE),
-                              y =  'DHE_class',
-                              method = 'rf',
-                              parallelComputing = FALSE,
-                              summary = multiClassSummary,
-                              imbalanceMethod ="up", # Here we upsample the less represented class (3)
-                              repeats = 3)
-# List returned objects
-names(rf.DHE_class)
-rf.DHE_class$ModelQuality
-rf.DHE_class$ClassProbabilitiesPlot
-# One-vs-Rest AUC and ROC curve per class, and overall Hand & Till AUC
-rf.DHE_class$AUC
-rf.DHE_class$AUC_HandTill
-rf.DHE_class$ROC_Curves
+dhe_class <- as.data.frame(DurumWheatDHEWC)
+dhe_class$DHE_class <- cut(dhe_class$DHE, breaks = c(-Inf, 172, 180, Inf),
+                           labels = c("1", "2", "3"))
+dhe_class$DHE <- NULL
+table(dhe_class$DHE_class)
 ```
 
-## makePrediction()
-
-`makePrediction()` applies a model trained by `caret::train()` to new data, typically the final model returned by `tuneTrain()` (its `Training` element). The `Tuning` element, the model from the coarse search, can be used as well, e.g. to check whether the refined tuning improves predictions on the test set. It works in two modes, chosen from `newdata`:
-
-* **Evaluation mode**: `newdata` contains the observed values of `y` (e.g. the test set returned by `tuneTrain()`). Besides the predictions, it returns the ROC curves and AUC (classification, with `auc = TRUE`) or the residuals plot (regression), to assess how well the model predicts data it has not been trained on.
-* **Prediction mode**: `y` is not given, not a column of `newdata`, or all `NA`, e.g. accessions that have not been evaluated yet. It returns the predictions and, for classification, the class probabilities, which can be used to rank the accessions.
-
-### Evaluation mode
-
-#### Binary classification
-
-The held-out test set of `knn.ST_S` contains the observed septoria scores, so `makePrediction()` evaluates the model on it. With `positive = "R"`, the ROC curve is computed for the resistant class against the susceptible one.
+The late class is rare: `imbalanceMethod = "up"` upsamples it in the training folds, so the model does not ignore it.
 
 ```{r}
-knn.eval <- makePrediction(newdata = knn.ST_S$`Test Data`,
-                           y = "ST_S",
-                           model = knn.ST_S$Training,
-                           positive = "R",
-                           auc = TRUE)
-names(knn.eval)
-
-# Predicted classes against observed classes
-table(Predicted = knn.eval$Predictions, Observed = knn.ST_S$`Test Data`$ST_S)
-
-# Predicted probability of each class
-head(knn.eval$ClassProbabilities)
-
-# AUC of the positive class
-knn.eval$AUC
+rf.DHE_class <- tuneTrain(data = dhe_class,
+                          y = "DHE_class",
+                          method = "rf",
+                          imbalanceMethod = "up",
+                          number = 5, repeats = 2, length = 5)
+rf.DHE_class$ModelQuality$table
+rf.DHE_class$ModelQuality$byClass[, "Balanced Accuracy"]
 ```
 
-```{r, fig.cap = "ROC curve of ST_S (R vs Rest) on the test set"}
-knn.eval$ROC_Curves
-```
-
-```{r, fig.cap = "Predicted class probabilities of ST_S on the test set"}
-knn.eval$ClassProbabilitiesPlot
-```
-
-#### Multiclass classification
-
-Without `positive`, a One-vs-Rest ROC curve is computed for every class, together with the overall multiclass AUC of Hand & Till (2001), which is not affected by class imbalance.
+Without `positive`, `makePrediction()` computes a One-vs-Rest ROC curve and AUC for every class, and the overall multiclass AUC of Hand & Till (2001), which is not affected by class imbalance.
 
 ```{r}
 rf.eval <- makePrediction(newdata = rf.DHE_class$`Test Data`,
                           y = "DHE_class",
                           model = rf.DHE_class$Training,
                           auc = TRUE)
-
-# One-vs-Rest AUC per class, and overall Hand & Till AUC
 rf.eval$AUC
 rf.eval$AUC_HandTill
 ```
 
-```{r, fig.cap = "One-vs-Rest ROC curves of DHE_class on the test set"}
-rf.eval$ROC_Curves
+```{r, fig.cap = "One-vs-Rest ROC curve of the late class on the test set"}
+rf.eval$ROC_Curves[["3 vs Rest"]]
 ```
 
-#### Regression
+### 3.2 Regression
 
-For a regression model, the evaluation mode returns the predictions and a plot of the residuals against the predicted values.
-
-```{r, fig.cap = "Residuals vs predicted DHE on the test set"}
-svm.eval <- makePrediction(newdata = svm.DHE$`Test Data`,
-                           y = "DHE",
-                           model = svm.DHE$Training)
-names(svm.eval)
-svm.eval$ResidualsVsPredictedPlot
-```
-
-### Prediction mode
-
-Here the accessions of the test set are used as new accessions without septoria scores: the `ST_S` column is removed, and `y` is not given. `makePrediction()` checks that all the predictors used by the model are present in `newdata`.
+`DHE` is numeric, so `tuneTrain()` and `modelingSummary()` perform a regression. Models are ranked on `RMSE` (lower is better); `Rsquared` and `MAE` can be used as well.
 
 ```{r}
-new_accessions <- knn.ST_S$`Test Data`
-new_accessions$ST_S <- NULL
+dhe <- as.data.frame(DurumWheatDHEWC)
 
-knn.new <- makePrediction(newdata = new_accessions,
-                          model = knn.ST_S$Training)
-names(knn.new)
+models.DHE <- modelingSummary(data = dhe,
+                              y = "DHE",
+                              methods = c("knn", "svmLinear2"),
+                              metric = "RMSE",
+                              number = 5, repeats = 2, length = 5)
+models.DHE$Ranking
 
-# Predicted classes
-table(knn.new$Predictions)
-
-# Rank the new accessions by their probability of being resistant
-ranked <- cbind(new_accessions, knn.new$ClassProbabilities)
-head(ranked[order(ranked$R, decreasing = TRUE), c("R", "S")])
+best.DHE <- models.DHE$Models[[models.DHE$BestMethod]]
 ```
 
-```{r, fig.cap = "Predicted class probabilities of ST_S for the new accessions"}
-knn.new$ClassProbabilitiesPlot
+On the test set, `tuneTrain()` returns the RMSE, R² and MAE, and a plot of the predicted against the observed values.
+
+```{r, fig.height = 4, fig.cap = "Predicted vs observed days to heading on the test set"}
+best.DHE$QualityMetrics
+best.DHE$`Predicted vs. Actual Plot`
 ```
 
-For a regression model, the prediction mode returns only the predicted values:
+In evaluation mode, `makePrediction()` returns the residuals plot; in prediction mode, the predicted values only.
 
-```{r}
-new_DHE <- svm.DHE$`Test Data`
-new_DHE$DHE <- NULL
-svm.new <- makePrediction(newdata = new_DHE, model = svm.DHE$Training)
-head(svm.new$Predictions)
+```{r, fig.height = 4, fig.cap = "Residuals vs predicted days to heading on the test set"}
+dhe.eval <- makePrediction(newdata = best.DHE$`Test Data`, y = "DHE",
+                           model = best.DHE$Training)
+dhe.eval$ResidualsVsPredictedPlot
+
+new_dhe <- best.DHE$`Test Data`
+new_dhe$DHE <- NULL
+head(makePrediction(newdata = new_dhe, model = best.DHE$Training)$Predictions)
 ```
+
+## 4. Practical tips
+
+* **Speed vs stability**: `number`, `repeats` and `length` control the number of models fitted. Small values are fine to explore; the defaults give more stable estimates. `parallelComputing = TRUE` uses several cores.
+* **Methods**: any `caret` method can be used (`names(caret::getModelInfo())`); `modelingSummary()` skips the methods whose packages are not installed, with a warning.
+* **Reproducibility**: the `seed` argument (default `1234`) fixes the split and the folds. Models trained with the same data, settings and seed can be compared directly.
