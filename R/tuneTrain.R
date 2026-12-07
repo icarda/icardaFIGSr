@@ -18,8 +18,9 @@
 #' @param process Character vector. Pre-processing steps (e.g., "center", "scale").
 #' Default: \code{c("center", "scale")}.
 #' @param summary Function. Performance metric computation. Default: \code{multiClassSummary}.
-#' @param positive Character. The positive class for binary classification.
-#' Default: \code{NULL}.
+#' @param positive Character. The positive class used for the ROC curve and AUC
+#'  (One-vs-Rest for a multiclass target). For a binary target, defaults to the first class.
+#'  Default: \code{NULL}.
 #' @param imbalanceMethod `r lifecycle::badge("experimental")` Character. Subsampling method ("up" or "down"). Default: \code{NULL}.
 #' @param seed Integer. Random seed used for the train/test split and the resampling folds.
 #'  Models trained with the same \code{data}, \code{y}, \code{p}, \code{control},
@@ -27,14 +28,26 @@
 #'  so their resampling results can be compared directly. Default: 1234.
 #' @param ... Additional arguments passed to \code{\link[caret]{trainControl}} and \code{\link[caret]{train}}.
 #' 
-#' @return #' @return A \code{list} containing:
+#' @return A \code{list} containing:
 #' \itemize{
-#'   \item \code{Tuning}: Initial model tuning results.
-#'   \item \code{Training}: Final model trained on optimized parameters.
-#'   \item \code{ModelQuality}: Confusion Matrix (Classification) or Residual Metrics (Regression).
+#'   \item \code{Tuning}: Model from the first, coarse search, over \code{length} candidate
+#'    values of each tuning parameter.
+#'   \item \code{Training}: Final model. For KNN, RF, SVM (\code{svmLinear2}) and NNET, it is
+#'    refined with a grid search centered on the best parameters of \code{Tuning}; for other
+#'    methods, it is the same model as \code{Tuning}. All the test-set results below
+#'    (\code{Predictions}, \code{ModelQuality}, ROC/AUC, ...) and \code{VariableImportance}
+#'    come from this model, which is the one to pass to \code{\link{makePrediction}}.
+#'   \item \code{ModelQuality}: Confusion Matrix on the test set, with \code{positive} as the positive class (Classification).
+#'   \item \code{QualityMetrics}: RMSE, R-squared and MAE on the test set (Regression).
 #'   \item \code{VariableImportance}: A plot of relative feature importance.
 #'   \item \code{Predictions}: Predicted values for the test set.
-#'   \item \code{ROC_Plot}: ROC plots (Classification).
+#'   \item \code{ClassProbabilitiesPlot}: Distribution of the predicted class probabilities
+#'    on the test set (Classification), as in \code{\link{makePrediction}}.
+#'   \item \code{AUC}, \code{ROC_Curves}: One-vs-Rest AUC values and ROC curves on the test set
+#'    (Classification): for \code{positive} against all other classes when it is given, or the
+#'    first class when the target is binary; otherwise one curve per class.
+#'   \item \code{AUC_HandTill}: Overall multiclass AUC of Hand & Till (2001) on the test set,
+#'    the mean of the pairwise class AUCs; equals the usual AUC for a binary target (Classification).
 #'   \item \code{Residuals vs. Predicted Plot}: Residual analysis (Regression).
 #'   \item \code{Predicted vs. Actual Plot}: Actual vs Predicted values (Regression).
 #'   \item \code{Training Data} / \code{Test Data}: The partitioned datasets.
@@ -46,8 +59,10 @@
 #'   \item If \code{y} is a \strong{factor}, classification is performed with class probability estimation.
 #'   \item If \code{y} is \strong{numeric}, regression is performed.
 #' }
-#' A two-stage tuning process is used for specific methods (KNN, RF, SVM, NNET) where 
-#' an initial coarse search is followed by a refined grid search centered on the best initial parameters.
+#' A two-stage tuning process is used for specific methods (KNN, RF, SVM, NNET) where
+#' an initial coarse search (returned as \code{Tuning}) is followed by a refined grid search
+#' centered on the best initial parameters (returned as \code{Training}). Both stages use the
+#' same training set and resampling folds.
 #''
 #' @author Chafik Analy, Khadija Aziz, Zakaria Kehel, Bancy Ngatia, Khadija Aouzal
 #' @examples
@@ -129,23 +144,19 @@ tuneTrain <- function(data, y, p = 0.7,
     levels(data[[y]]) <- valid_levels
     
     # Positive Class Handling
-    if (length(valid_levels) == 2) {
-      if (is.null(positive)) {
-        # Default to the first alphabetical original level
-        display_positive <- orig_levels[1]
-        positive <- valid_levels[1]
-        message("Positive class not defined. Defaulting to the first alphabetical class: '", display_positive, "'.")
-      } else {
-        # Store original for plots, sanitize for logic
-        display_positive <- as.character(positive)
-        positive <- make.names(display_positive)
-        
-        if (!(positive %in% valid_levels)) {
-          stop("Provided positive class '", display_positive, "' not found in levels: ", 
-               paste(orig_levels, collapse = ", "))
-        }
+    if (!is.null(positive)) {
+      if (!(as.character(positive) %in% orig_levels)) {
+        stop("Provided positive class '", positive, "' not found in levels: ",
+             paste(orig_levels, collapse = ", "))
       }
+      positive <- valid_levels[match(as.character(positive), orig_levels)]
+    } else if (length(valid_levels) == 2) {
+      # Default to the first level
+      positive <- valid_levels[1]
+      message("Positive class not defined. Defaulting to the first class: '", orig_levels[1], "'.")
     }
+  } else {
+    name_map <- NULL
   }
 
   # Parallel computing initialization if enabled
@@ -210,9 +221,18 @@ tuneTrain <- function(data, y, p = 0.7,
     train.mod <- tune.mod
   }
   
+  # Returned datasets keep the original class labels
+  # The models store the original labels
+  if (!is.null(name_map)) {
+    tune.mod$originalLevels <- name_map
+    train.mod$originalLevels <- name_map
+    levels(data.train[[y]]) <- unname(name_map[levels(data.train[[y]])])
+    levels(data.test[[y]]) <- unname(name_map[levels(data.test[[y]])])
+  }
+
   # Evaluating the model and getting results
-  return(.evaluate_model(train.mod, tune.mod, testx, testy, data.train, 
-                         data.test, positive, display_positive, name_map))
+  return(.evaluate_model(train.mod, tune.mod, testx, testy, data.train,
+                         data.test, positive, name_map))
   
 }
 
@@ -250,7 +270,7 @@ tuneTrain <- function(data, y, p = 0.7,
 
 # Internal helper for evaluating the model
 .evaluate_model <- function(train_mod, tune_mod, testx, testy, 
-                            d_train, d_test, positive = NULL, display_positive = NULL, name_map = NULL) {
+                            d_train, d_test, positive = NULL, name_map = NULL) {
   preds <- stats::predict(train_mod, testx)
   # Common components
   res <- list(Tuning = tune_mod, Training = train_mod, 
@@ -261,75 +281,15 @@ tuneTrain <- function(data, y, p = 0.7,
   if (is.factor(testy)) {
     # Classification task
     probs <- stats::predict(train_mod, testx, type = "prob")
-    res$ModelQuality <- caret::confusionMatrix(preds, testy)
-    res$ProbabilitiesPlot <- .plot_class_probs(probs, name_map)
+    # Predictions and confusion matrix with the original class labels
+    res$Predictions <- .relabel(preds, name_map)
+    res$ModelQuality <- caret::confusionMatrix(
+      res$Predictions, .relabel(testy, name_map),
+      positive = if (is.null(positive)) NULL else name_map[[positive]])
+    res$ClassProbabilitiesPlot <- .plot_probabilities(probs, name_map)
     
-    # ROC Logic
-    if (nlevels(testy) == 2) {
-      # Identify the negative class
-      all_levels <- levels(testy)
-      negative_class <- setdiff(all_levels, positive)
-
-      roc_obj <- pROC::roc(response = testy, 
-                          predictor = probs[[positive]], 
-                          levels = c(negative_class, positive),
-                          direction = "<",
-                          quiet = TRUE)
-      
-      auc_val <- round(pROC::auc(roc_obj), 4)
-      
-      roc_plot_untitled <- pROC::ggroc(roc_obj) + 
-        ggplot2::theme_bw() +
-        ggplot2::annotate("text", x = 0.5, y = 0.5, 
-                          label = paste("AUC =", auc_val)) 
-      
-      if(display_positive != positive)
-        res$ROC_Plot <- roc_plot_untitled +
-          ggplot2::labs(title = paste("ROC Curve for Class", display_positive),
-                        subtitle = paste("Model-internal name:", positive))
-      else
-        res$ROC_Plot <- roc_plot_untitled + 
-          ggplot2::labs(title = paste("ROC Curve for Class", display_positive))
-        
-    } else {
-      # Multiclass ROC
-      res$AUC_Values <- sapply(colnames(probs), function(cl) {
-        pROC::auc(pROC::roc(ifelse(testy == cl, 1, 0), probs[,cl], quiet = TRUE))
-      })
-
-      #multiclass ROC plot
-      mc_roc <- pROC::multiclass.roc(testy, probs, quiet = TRUE)
-      roc_list <- mc_roc$rocs
-      class_names <- mc_roc$levels
-      
-      # convert to a dataframe
-      df_list <- lapply(seq_along(roc_list), function(i) {
-        r <- roc_list[[i]]
-        if(is.list(r) & !inherits(r, "roc")) r <- r[[1]] 
-        
-        data.frame(
-          fpr = 1 - r$specificities, # false positive rate
-          tpr = r$sensitivities, # true positive rate
-          Curve = name_map[[class_names[i]]]
-        )
-      })
-      
-      roc_data <- do.call(rbind, df_list)
-      
-      # Combine plots with facet_wrap
-      res$ROC_Plot <- ggplot2::ggplot(roc_data, ggplot2::aes(x = fpr, y = tpr)) +
-        ggplot2::geom_line(ggplot2::aes(color = Curve)) +
-        ggplot2::geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "grey") +
-        ggplot2::facet_wrap(~ Curve) + 
-        ggplot2::labs(
-          title = "Multiclass ROC Curves",
-          x = "1 - Specificity (False Positive Rate)",
-          y = "Sensitivity (True Positive Rate)"
-        ) +
-        ggplot2::theme_bw() +
-        ggplot2::coord_equal()
-        
-    }
+    # ROC and AUC: same One-vs-Rest logic as makePrediction()
+    res <- c(res, .roc_analysis(testy, as.data.frame(probs), positive, name_map))
   } else {
     # Regression task
     res$QualityMetrics <- caret::postResample(preds, testy)
@@ -352,22 +312,4 @@ tuneTrain <- function(data, y, p = 0.7,
       ggplot2::labs(x = "Actual", y = "Predicted", title = "Predicted vs Actual Values")
   }
   return(res)
-}
-
-# Internal helper for plotting class probabilities
-.plot_class_probs <- function(probs, name_map) {
-  df <- utils::stack(probs)
-  colnames(df) <- c("Probability", "Class")
-  
-  df$Class <- factor(df$Class, 
-                     levels = names(name_map), 
-                     labels = as.character(name_map))
-  
-  ggplot2::ggplot(df, ggplot2::aes(x = Probability, fill = Class, color = Class)) +
-    ggplot2::geom_histogram(alpha = 0.4, position = "identity", binwidth = 0.05) +
-    ggplot2::theme_bw() +
-    ggplot2::scale_colour_brewer(palette = "Dark2") +
-    ggplot2::scale_fill_brewer(palette = "Dark2") +
-    ggplot2::facet_wrap(~ Class) +
-    ggplot2::labs(y = "Count")
 }

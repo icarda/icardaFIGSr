@@ -15,8 +15,10 @@
 #'  given as one of the original levels of `y` (e.g. `"R"`).
 #'  When supplied with `auc = TRUE`, a single One-vs-Rest ROC curve is computed
 #'  for this class against all other classes combined. Default: `NULL`.
-#' @param model A model object. The trained model returned by `caret::train`, e.g. the
-#'  `Training` element of the [tuneTrain()] result.
+#' @param model A model object returned by `caret::train`, typically the `Training` element
+#'  of the [tuneTrain()] result (the final, refined model). The `Tuning` element (the model
+#'  from the coarse search) can be used as well, e.g. to check whether the refined tuning
+#'  improves the predictions on the test set.
 #' @param scale A logical value. If `TRUE`, scales the variable importance values to between 0-100.
 #'  Default: `FALSE`.
 #' @param auc A logical value.
@@ -103,11 +105,12 @@ makePrediction <- function(newdata, y = NULL, positive = NULL, model, scale = FA
     preds <- stats::predict(model, newdata)
     if (!is_class) return(list(Predictions = preds))
 
+    # Outputs use the original class labels stored by tuneTrain() (if any)
+    name_map <- .label_map(model)
     prob_mod <- as.data.frame(stats::predict(model, newdata, type = "prob"))
-    class_names <- colnames(prob_mod)
-    return(list(Predictions = preds,
-                ClassProbabilities = prob_mod,
-                ClassProbabilitiesPlot = .plot_probabilities(prob_mod, stats::setNames(class_names, class_names))))
+    return(list(Predictions = .relabel(preds, name_map),
+                ClassProbabilities = .relabel_columns(prob_mod, name_map),
+                ClassProbabilitiesPlot = .plot_probabilities(prob_mod, name_map)))
   }
 
   yvec <- newdata[[y]]
@@ -117,7 +120,10 @@ makePrediction <- function(newdata, y = NULL, positive = NULL, model, scale = FA
     # Harmonize levels (e.g., "1" -> "X1") to match how the model was trained
     orig_levels <- levels(yvec)
     valid_levels <- make.names(orig_levels)
-    name_map <- setNames(orig_levels, valid_levels) # For mapping back in plots
+    # Original labels, used for all outputs: stored in the model by tuneTrain(),
+    # otherwise taken from the levels of y
+    name_map <- if (!is.null(model$originalLevels)) model$originalLevels
+                else stats::setNames(orig_levels, valid_levels)
 
     newdata_clean <- newdata
     levels(newdata_clean[[y]]) <- valid_levels
@@ -129,48 +135,17 @@ makePrediction <- function(newdata, y = NULL, positive = NULL, model, scale = FA
     # harmonize them so they always match valid_levels
     colnames(prob_mod) <- make.names(colnames(prob_mod))
 
-    res <- list(Predictions = stats::predict(model, newdata_clean),
-                ClassProbabilities = prob_mod)
+    res <- list(Predictions = .relabel(stats::predict(model, newdata_clean), name_map),
+                ClassProbabilities = .relabel_columns(prob_mod, name_map))
 
     # ROC and AUC Calculation
     if (auc) {
-      # Classes to evaluate: the positive class only, or every class
-      if (!is.null(positive)) {
-        if (!positive %in% orig_levels) {
-          stop("'positive' must be one of the levels of '", y, "': ",
-               paste(orig_levels, collapse = ", "))
-        }
-        target_classes <- valid_levels[match(positive, orig_levels)]
-      } else if (length(valid_levels) == 2) {
-        # Binary: both One-vs-Rest curves are mirror images with the same AUC,
-        # so keep only the first level (caret's default event class)
-        target_classes <- valid_levels[1]
-      } else {
-        target_classes <- valid_levels
+      if (!is.null(positive) && !positive %in% orig_levels) {
+        stop("'positive' must be one of the levels of '", y, "': ",
+             paste(orig_levels, collapse = ", "))
       }
-
-      # One-vs-Rest ROC: each target class against all other classes combined
-      roc_list <- lapply(target_classes, function(cl) {
-        disp_name <- paste(name_map[[cl]], "vs Rest")
-        is_cl <- factor(ifelse(yvec_clean == cl, "class", "rest"),
-                        levels = c("rest", "class"))
-        roc_obj <- pROC::roc(response = is_cl, predictor = prob_mod[[cl]],
-                             levels = c("rest", "class"), direction = "<", quiet = TRUE)
-        auc_val <- round(as.numeric(pROC::auc(roc_obj)), 4)
-        plot_obj <- pROC::ggroc(roc_obj) +
-          ggplot2::theme_minimal() +
-          ggplot2::labs(title = paste("ROC:", disp_name), subtitle = paste("AUC:", auc_val))
-        list(auc = auc_val, plot = plot_obj, name = disp_name)
-      })
-
-      res$AUC <- setNames(lapply(roc_list, `[[`, "auc"), sapply(roc_list, `[[`, "name"))
-      res$ROC_Curves <- setNames(lapply(roc_list, `[[`, "plot"), sapply(roc_list, `[[`, "name"))
-
-      # Overall multiclass AUC (Hand & Till, 2001): mean of pairwise AUCs,
-      # insensitive to class imbalance. Equals the usual AUC for two classes.
-      res$AUC_HandTill <- round(as.numeric(pROC::auc(
-        pROC::multiclass.roc(response = yvec_clean, predictor = prob_mod, quiet = TRUE)
-      )), 4)
+      pos_clean <- if (is.null(positive)) NULL else valid_levels[match(positive, orig_levels)]
+      res <- c(res, .roc_analysis(yvec_clean, prob_mod, pos_clean, name_map))
     }
     
     # Probability Distribution Plot
@@ -192,18 +167,87 @@ makePrediction <- function(newdata, y = NULL, positive = NULL, model, scale = FA
   list(Predictions = preds, ResidualsVsPredictedPlot = p)
 }
 
-# Internal helper: histogram of predicted class probabilities.
+# Internal helper: original class labels of a model trained by tuneTrain().
+# Returns a named character vector (original labels named by the make.names()
+# labels used by caret), or the identity map for other caret models.
+.label_map <- function(model) {
+  map <- model$originalLevels
+  if (is.null(map)) map <- stats::setNames(model$levels, model$levels)
+  map
+}
+
+# Internal helpers: replace the make.names() labels of a factor, or the column
+# names of a class probability data frame, by the original ones.
+# Labels missing from name_map are kept as they are.
+.original_labels <- function(labels, name_map) {
+  out <- unname(name_map[labels])
+  ifelse(is.na(out), labels, out)
+}
+.relabel <- function(f, name_map) {
+  levels(f) <- .original_labels(levels(f), name_map)
+  f
+}
+.relabel_columns <- function(df, name_map) {
+  colnames(df) <- .original_labels(colnames(df), name_map)
+  df
+}
+
+# Internal helper shared by tuneTrain() and makePrediction(): One-vs-Rest ROC
+# curves and AUC, plus the overall multiclass AUC of Hand & Till (2001).
+# yvec: observed classes, with make.names() levels matching colnames(prob_mod).
+# positive: make.names() name of the positive class, or NULL.
+# name_map: display names, named by the make.names() levels.
+# Classes evaluated: `positive` only when given; otherwise the first level for a
+# binary target (both One-vs-Rest curves are mirror images with the same AUC),
+# or every class for a multiclass target.
+.roc_analysis <- function(yvec, prob_mod, positive = NULL, name_map) {
+  levs <- levels(yvec)
+  target_classes <- if (!is.null(positive)) positive
+                    else if (length(levs) == 2) levs[1]
+                    else levs
+
+  roc_list <- lapply(target_classes, function(cl) {
+    disp_name <- paste(name_map[[cl]], "vs Rest")
+    is_cl <- factor(ifelse(yvec == cl, "class", "rest"), levels = c("rest", "class"))
+    roc_obj <- pROC::roc(response = is_cl, predictor = prob_mod[[cl]],
+                         levels = c("rest", "class"), direction = "<", quiet = TRUE)
+    auc_val <- round(as.numeric(pROC::auc(roc_obj)), 4)
+    plot_obj <- pROC::ggroc(roc_obj) +
+      # Chance line, in data coordinates (ggroc() reverses the specificity axis)
+      ggplot2::annotate("segment", x = 1, xend = 0, y = 0, yend = 1,
+                        linetype = "dashed", colour = "grey") +
+      ggplot2::theme_minimal() +
+      ggplot2::labs(title = paste("ROC:", disp_name), subtitle = paste("AUC:", auc_val))
+    list(auc = auc_val, plot = plot_obj, name = disp_name)
+  })
+  roc_names <- vapply(roc_list, `[[`, character(1), "name")
+
+  list(
+    AUC = stats::setNames(lapply(roc_list, `[[`, "auc"), roc_names),
+    ROC_Curves = stats::setNames(lapply(roc_list, `[[`, "plot"), roc_names),
+    # Mean of pairwise AUCs, insensitive to class imbalance.
+    # Equals the usual AUC for two classes.
+    AUC_HandTill = round(as.numeric(pROC::auc(
+      pROC::multiclass.roc(response = yvec, predictor = prob_mod, quiet = TRUE)
+    )), 4)
+  )
+}
+
+# Internal helper shared by tuneTrain() and makePrediction(): histogram of
+# predicted class probabilities, one panel per class.
 # name_map: display names, named by probability column names.
 .plot_probabilities <- function(prob_mod, name_map) {
-  prob_df <- utils::stack(prob_mod)
+  prob_df <- utils::stack(as.data.frame(prob_mod))
   colnames(prob_df) <- c("Probability", "Class")
-  prob_df$Class <- factor(prob_df$Class, levels = names(name_map), labels = name_map)
+  prob_df$Class <- factor(prob_df$Class, levels = names(name_map),
+                          labels = as.character(name_map))
 
   ggplot2::ggplot(prob_df, ggplot2::aes(x = Probability, fill = Class, color = Class)) +
     ggplot2::geom_histogram(alpha = 0.4, position = "identity", binwidth = 0.05) +
     ggplot2::theme_bw() +
     ggplot2::scale_fill_brewer(palette = "Dark2") +
     ggplot2::scale_colour_brewer(palette = "Dark2") +
+    ggplot2::facet_wrap(~ Class) +
     ggplot2::labs(title = "Probability Distribution", y = "Count")
 }
 

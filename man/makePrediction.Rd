@@ -25,8 +25,10 @@ given as one of the original levels of \code{y} (e.g. \code{"R"}).
 When supplied with \code{auc = TRUE}, a single One-vs-Rest ROC curve is computed
 for this class against all other classes combined. Default: \code{NULL}.}
 
-\item{model}{A model object. The trained model returned by \code{caret::train}, e.g. the
-\code{Training} element of the \code{\link[=tuneTrain]{tuneTrain()}} result.}
+\item{model}{A model object returned by \code{caret::train}, typically the \code{Training} element
+of the \code{\link[=tuneTrain]{tuneTrain()}} result (the final, refined model). The \code{Tuning} element (the model
+from the coarse search) can be used as well, e.g. to check whether the refined tuning
+improves the predictions on the test set.}
 
 \item{scale}{A logical value. If \code{TRUE}, scales the variable importance values to between 0-100.
 Default: \code{FALSE}.}

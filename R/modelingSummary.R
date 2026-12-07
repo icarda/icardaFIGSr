@@ -214,6 +214,10 @@ modelingSummary <- function(data, y,
       return(c(RMSE = q[["RMSE"]], Rsquared = q[["Rsquared"]], MAE = q[["MAE"]]))
     }
 
+    # Test Data and Predictions use the original class labels; switch to the
+    # make.names() labels of the model's class probabilities
+    levels(test_y) <- make.names(levels(test_y))
+    levels(preds) <- make.names(levels(preds))
     test_x <- test_d[, names(test_d) != y, drop = FALSE]
     probs <- as.data.frame(stats::predict(f$Training, test_x, type = "prob"))
     colnames(probs) <- make.names(colnames(probs))

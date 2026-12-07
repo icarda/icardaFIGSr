@@ -48,7 +48,8 @@ Default: \code{c("center", "scale")}.}
 
 \item{summary}{Function. Performance metric computation. Default: \code{multiClassSummary}.}
 
-\item{positive}{Character. The positive class for binary classification.
+\item{positive}{Character. The positive class used for the ROC curve and AUC
+(One-vs-Rest for a multiclass target). For a binary target, defaults to the first class.
 Default: \code{NULL}.}
 
 \item{imbalanceMethod}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} Character. Subsampling method ("up" or "down"). Default: \code{NULL}.}
@@ -61,14 +62,26 @@ so their resampling results can be compared directly. Default: 1234.}
 \item{...}{Additional arguments passed to \code{\link[caret]{trainControl}} and \code{\link[caret]{train}}.}
 }
 \value{
-#' @return A \code{list} containing:
+A \code{list} containing:
 \itemize{
-\item \code{Tuning}: Initial model tuning results.
-\item \code{Training}: Final model trained on optimized parameters.
-\item \code{ModelQuality}: Confusion Matrix (Classification) or Residual Metrics (Regression).
+\item \code{Tuning}: Model from the first, coarse search, over \code{length} candidate
+values of each tuning parameter.
+\item \code{Training}: Final model. For KNN, RF, SVM (\code{svmLinear2}) and NNET, it is
+refined with a grid search centered on the best parameters of \code{Tuning}; for other
+methods, it is the same model as \code{Tuning}. All the test-set results below
+(\code{Predictions}, \code{ModelQuality}, ROC/AUC, ...) and \code{VariableImportance}
+come from this model, which is the one to pass to \code{\link{makePrediction}}.
+\item \code{ModelQuality}: Confusion Matrix on the test set, with \code{positive} as the positive class (Classification).
+\item \code{QualityMetrics}: RMSE, R-squared and MAE on the test set (Regression).
 \item \code{VariableImportance}: A plot of relative feature importance.
 \item \code{Predictions}: Predicted values for the test set.
-\item \code{ROC_Plot}: ROC plots (Classification).
+\item \code{ClassProbabilitiesPlot}: Distribution of the predicted class probabilities
+on the test set (Classification), as in \code{\link{makePrediction}}.
+\item \code{AUC}, \code{ROC_Curves}: One-vs-Rest AUC values and ROC curves on the test set
+(Classification): for \code{positive} against all other classes when it is given, or the
+first class when the target is binary; otherwise one curve per class.
+\item \code{AUC_HandTill}: Overall multiclass AUC of Hand & Till (2001) on the test set,
+the mean of the pairwise class AUCs; equals the usual AUC for a binary target (Classification).
 \item \code{Residuals vs. Predicted Plot}: Residual analysis (Regression).
 \item \code{Predicted vs. Actual Plot}: Actual vs Predicted values (Regression).
 \item \code{Training Data} / \code{Test Data}: The partitioned datasets.
@@ -86,7 +99,9 @@ The function automatically detects the task type:
 \item If \code{y} is \strong{numeric}, regression is performed.
 }
 A two-stage tuning process is used for specific methods (KNN, RF, SVM, NNET) where
-an initial coarse search is followed by a refined grid search centered on the best initial parameters.
+an initial coarse search (returned as \code{Tuning}) is followed by a refined grid search
+centered on the best initial parameters (returned as \code{Training}). Both stages use the
+same training set and resampling folds.
 '
 }
 \examples{

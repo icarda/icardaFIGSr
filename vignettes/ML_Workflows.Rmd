@@ -55,13 +55,14 @@ Let's explore the results..
 
 ```{r, fig.cap = "Class Probabilities for ST_S using KNN"}
 # Plot class probabilities
-knn.ST_S$ProbabilitiesPlot
+knn.ST_S$ClassProbabilitiesPlot
 
 ```
 
 ```{r, fig.cap = "Roc Plot for ST_S using KNN"}
 # ROC plot
-knn.ST_S$ROC_Plot
+knn.ST_S$AUC
+knn.ST_S$ROC_Curves
 
 ```
 
@@ -82,9 +83,6 @@ knn.ST_S$Training
 knn.ST_S$Tuning
 
 ```
-
-> *Note the difference between Model Training and Tuning objects at the end of the output. The final hyperparameter value is different (6 vs 7).*
-
    
 ```r 
 # You can also access the training and testing datasets from the resulted list
@@ -105,7 +103,7 @@ The response variable RNO categorizes barley into the following levels:
 * **5 (Irregular: 2 and 6 rows):** represents heterogeneous genotypes showing spikes with both two-rowed and six-rowed characteristics.
 * **10 (Heterogeneous):** represents a genetically diverse group with mixed spike structures.
 
-For this example, we use only the first 2 categories : `six-rowed` (cl_1) and `two-rowed` (cl_2).
+For this example, we use only the first 2 categories : `six-rowed` (1) and `two-rowed` (2).
 
 ```{r}
 # Load sample data
@@ -130,13 +128,14 @@ names(rf.RNO)
 
 ```{r, fig.cap = "Class Probabilities for RNO using Random Forest"}
 ## Plot class probabilities
-rf.RNO$ProbabilitiesPlot
+rf.RNO$ClassProbabilitiesPlot
 
 ```
 
 ```{r, fig.cap = "Roc Plot for RNO using Random Forest"}
 ## ROC plot
-rf.RNO$ROC_Plot
+rf.RNO$AUC
+rf.RNO$ROC_Curves
 
 ```
 
@@ -206,7 +205,8 @@ DurumWheatDHEWC %>%
 
 ```{r}
 ## Run Multiclass Classification
-rf.DHE_class <- tuneTrain(data = DurumWheatDHEWC,
+# DHE is removed from the predictors: DHE_class is derived from it
+rf.DHE_class <- tuneTrain(data = dplyr::select(DurumWheatDHEWC, -DHE),
                               y =  'DHE_class',
                               method = 'rf',
                               parallelComputing = FALSE,
@@ -216,106 +216,112 @@ rf.DHE_class <- tuneTrain(data = DurumWheatDHEWC,
 # List returned objects
 names(rf.DHE_class)
 rf.DHE_class$ModelQuality
-rf.DHE_class$ProbabilitiesPlot
-rf.DHE_class$ROC_Plot
-```
-
-## splitData()
-
-```{r}
-
-# Subset septoriaDurumWC where column names having 3, ex tmin3, prec13
-septoriaDurumWC_subset <- icardaFIGSr::septoriaDurumWC|>
-  dplyr::select(ST_S,contains("3"))
-
-# split data
-septoriaDurumWC_subset_split <- icardaFIGSr::splitData(septoriaDurumWC,
-                        seed = 123, y="ST_S", p=0.7)
-
-# Check results
-names(septoriaDurumWC_subset_split)
-```
-
-## getMetrics()
-
-```{r fig.cap = "getMetrics outputs for ST_S knn"}
-
-# Call the ST_S knn model fitted in tunTrain function section
-
-data.test <- knn.ST_S$`Test Data`
-
-pred.ST_S <- predict(knn.ST_S$Tuning, newdata = data.test[ , -1])
-
-metrics.knn.ST_S <- getMetrics(y = data.test$ST_S,
-                                       yhat = pred.ST_S, classtype = 2)
-
-metrics.knn.ST_S
-```
-
-## getMetricsPCA()
-
-Please run below code chunk to test `getMetricsPCA()` on any model rutrned by `tuneTrain()`.
-
-```{r}
-
-## Run Binary classification of ST_S with balanced data using random forest
-rf.ST_S <- tuneTrain(
-                      data = as.data.frame(septoriaDurumWC),
-                      y =  'ST_S',
-                      method = 'rf', # using rf algorithm
-                      summary = multiClassSummary, # Important for classification tasks  
-                      parallelComputing = FALSE,
-                      repeats = 3,
-                      process = c("center","scale"))
-
-# get test data from one of the model to be used for prediction
-data.test <- rf.ST_S$`Test Data`
-
-# Obtain predictions from previously run models : knn.ST_S and rf.ST_S
-pred.knn.ST_S <- predict(knn.ST_S$Tuning, newdata = data.test[ , -1])
-pred.rf.ST_S <- predict(rf.ST_S$Tuning, newdata = data.test[ , -1])
-
-# Get metrics for your model using computed metrics.knn.ST_S
-metrics.knn.ST_S <- metrics.knn.ST_S
-metrics.rf.ST_S <- icardaFIGSr::getMetrics(y = data.test$ST_S,
-                         yhat = pred.rf.ST_S, classtype = 2)
-
-# Indexing for 2-class models to remove extra column with
-# names of performance measures
-metrics.all <- cbind(metrics.knn.ST_S, metrics.rf.ST_S)
-  
-## check data structure
-metrics.all
-  
-```
-
-
-```{r}
-metrics.all[1,1]
-```
-
-```{r} 
-metrics.all[2,1]
-
+rf.DHE_class$ClassProbabilitiesPlot
+# One-vs-Rest AUC and ROC curve per class, and overall Hand & Till AUC
+rf.DHE_class$AUC
+rf.DHE_class$AUC_HandTill
+rf.DHE_class$ROC_Curves
 ```
 
 ## makePrediction()
 
-`makePrediction()` returns predictions or classes probabilities and corresponding plots.
+`makePrediction()` applies a model trained by `caret::train()` to new data, typically the final model returned by `tuneTrain()` (its `Training` element). The `Tuning` element, the model from the coarse search, can be used as well, e.g. to check whether the refined tuning improves predictions on the test set. It works in two modes, chosen from `newdata`:
+
+* **Evaluation mode**: `newdata` contains the observed values of `y` (e.g. the test set returned by `tuneTrain()`). Besides the predictions, it returns the ROC curves and AUC (classification, with `auc = TRUE`) or the residuals plot (regression), to assess how well the model predicts data it has not been trained on.
+* **Prediction mode**: `y` is not given, not a column of `newdata`, or all `NA`, e.g. accessions that have not been evaluated yet. It returns the predictions and, for classification, the class probabilities, which can be used to rank the accessions.
+
+### Evaluation mode
+
+#### Binary classification
+
+The held-out test set of `knn.ST_S` contains the observed septoria scores, so `makePrediction()` evaluates the model on it. With `positive = "R"`, the ROC curve is computed for the resistant class against the susceptible one.
 
 ```{r}
-# Make prediction for septoriaDurumWC using the previous tuning model knn.ST_S$Tuning
+knn.eval <- makePrediction(newdata = knn.ST_S$`Test Data`,
+                           y = "ST_S",
+                           model = knn.ST_S$Training,
+                           positive = "R",
+                           auc = TRUE)
+names(knn.eval)
 
-data("septoriaDurumWC")
+# Predicted classes against observed classes
+table(Predicted = knn.eval$Predictions, Observed = knn.ST_S$`Test Data`$ST_S)
 
-septoriaDurumWC <- as.data.frame(septoriaDurumWC)
+# Predicted probability of each class
+head(knn.eval$ClassProbabilities)
 
-knn.pred <- makePrediction(newdata = septoriaDurumWC,
-                                      y='ST_S',
-                                      model = knn.ST_S$Tuning,
-                                      positive = "R",
-                                      auc = TRUE)
-
-names(knn.pred)
+# AUC of the positive class
+knn.eval$AUC
 ```
 
+```{r, fig.cap = "ROC curve of ST_S (R vs Rest) on the test set"}
+knn.eval$ROC_Curves
+```
+
+```{r, fig.cap = "Predicted class probabilities of ST_S on the test set"}
+knn.eval$ClassProbabilitiesPlot
+```
+
+#### Multiclass classification
+
+Without `positive`, a One-vs-Rest ROC curve is computed for every class, together with the overall multiclass AUC of Hand & Till (2001), which is not affected by class imbalance.
+
+```{r}
+rf.eval <- makePrediction(newdata = rf.DHE_class$`Test Data`,
+                          y = "DHE_class",
+                          model = rf.DHE_class$Training,
+                          auc = TRUE)
+
+# One-vs-Rest AUC per class, and overall Hand & Till AUC
+rf.eval$AUC
+rf.eval$AUC_HandTill
+```
+
+```{r, fig.cap = "One-vs-Rest ROC curves of DHE_class on the test set"}
+rf.eval$ROC_Curves
+```
+
+#### Regression
+
+For a regression model, the evaluation mode returns the predictions and a plot of the residuals against the predicted values.
+
+```{r, fig.cap = "Residuals vs predicted DHE on the test set"}
+svm.eval <- makePrediction(newdata = svm.DHE$`Test Data`,
+                           y = "DHE",
+                           model = svm.DHE$Training)
+names(svm.eval)
+svm.eval$ResidualsVsPredictedPlot
+```
+
+### Prediction mode
+
+Here the accessions of the test set are used as new accessions without septoria scores: the `ST_S` column is removed, and `y` is not given. `makePrediction()` checks that all the predictors used by the model are present in `newdata`.
+
+```{r}
+new_accessions <- knn.ST_S$`Test Data`
+new_accessions$ST_S <- NULL
+
+knn.new <- makePrediction(newdata = new_accessions,
+                          model = knn.ST_S$Training)
+names(knn.new)
+
+# Predicted classes
+table(knn.new$Predictions)
+
+# Rank the new accessions by their probability of being resistant
+ranked <- cbind(new_accessions, knn.new$ClassProbabilities)
+head(ranked[order(ranked$R, decreasing = TRUE), c("R", "S")])
+```
+
+```{r, fig.cap = "Predicted class probabilities of ST_S for the new accessions"}
+knn.new$ClassProbabilitiesPlot
+```
+
+For a regression model, the prediction mode returns only the predicted values:
+
+```{r}
+new_DHE <- svm.DHE$`Test Data`
+new_DHE$DHE <- NULL
+svm.new <- makePrediction(newdata = new_DHE, model = svm.DHE$Training)
+head(svm.new$Predictions)
+```
