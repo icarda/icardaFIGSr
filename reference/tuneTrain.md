@@ -80,8 +80,9 @@ tuneTrain(
 
 - positive:
 
-  Character. The positive class for binary classification. Default:
-  `NULL`.
+  Character. The positive class used for the ROC curve and AUC
+  (One-vs-Rest for a multiclass target). For a binary target, defaults
+  to the first class. Default: `NULL`.
 
 - imbalanceMethod:
 
@@ -103,20 +104,41 @@ tuneTrain(
 
 ## Value
 
-\#' @return A `list` containing:
+A `list` containing:
 
-- `Tuning`: Initial model tuning results.
+- `Tuning`: Model from the first, coarse search, over `length` candidate
+  values of each tuning parameter.
 
-- `Training`: Final model trained on optimized parameters.
+- `Training`: Final model. For KNN, RF, SVM (`svmLinear2`) and NNET, it
+  is refined with a grid search centered on the best parameters of
+  `Tuning`; for other methods, it is the same model as `Tuning`. All the
+  test-set results below (`Predictions`, `ModelQuality`, ROC/AUC, ...)
+  and `VariableImportance` come from this model, which is the one to
+  pass to
+  [`makePrediction`](https://icarda.github.io/icardaFIGSr/reference/makePrediction.md).
 
-- `ModelQuality`: Confusion Matrix (Classification) or Residual Metrics
+- `ModelQuality`: Confusion Matrix on the test set, with `positive` as
+  the positive class (Classification).
+
+- `QualityMetrics`: RMSE, R-squared and MAE on the test set
   (Regression).
 
 - `VariableImportance`: A plot of relative feature importance.
 
 - `Predictions`: Predicted values for the test set.
 
-- `ROC_Plot`: ROC plots (Classification).
+- `ClassProbabilitiesPlot`: Distribution of the predicted class
+  probabilities on the test set (Classification), as in
+  [`makePrediction`](https://icarda.github.io/icardaFIGSr/reference/makePrediction.md).
+
+- `AUC`, `ROC_Curves`: One-vs-Rest AUC values and ROC curves on the test
+  set (Classification): for `positive` against all other classes when it
+  is given, or the first class when the target is binary; otherwise one
+  curve per class.
+
+- `AUC_HandTill`: Overall multiclass AUC of Hand & Till (2001) on the
+  test set, the mean of the pairwise class AUCs; equals the usual AUC
+  for a binary target (Classification).
 
 - `Residuals vs. Predicted Plot`: Residual analysis (Regression).
 
@@ -134,8 +156,10 @@ The function automatically detects the task type:
 - If `y` is **numeric**, regression is performed.
 
 A two-stage tuning process is used for specific methods (KNN, RF, SVM,
-NNET) where an initial coarse search is followed by a refined grid
-search centered on the best initial parameters. '
+NNET) where an initial coarse search (returned as `Tuning`) is followed
+by a refined grid search centered on the best initial parameters
+(returned as `Training`). Both stages use the same training set and
+resampling folds. '
 
 ## See also
 
@@ -202,7 +226,7 @@ knn.RNO <- tuneTrain(data = BarleyRNOWC,
                      process = c("scale", "center"),
                      imbalanceMethod = "up",
                      number = 5, repeats = 1)
-#> Positive class not defined. Defaulting to the first alphabetical class: '1'.
+#> Positive class not defined. Defaulting to the first class: '1'.
 #> Refined Training with optimized grid...
 
 ## Regression of DHE

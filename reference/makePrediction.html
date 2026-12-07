@@ -92,8 +92,10 @@ for this class against all other classes combined. Default: <code>NULL</code>.</
 
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
-<dd><p>A model object. The trained model returned by <code><a href="https://rdrr.io/pkg/caret/man/train.html" class="external-link">caret::train</a></code>, e.g. the
-<code>Training</code> element of the <code><a href="tuneTrain.html">tuneTrain()</a></code> result.</p></dd>
+<dd><p>A model object returned by <code><a href="https://rdrr.io/pkg/caret/man/train.html" class="external-link">caret::train</a></code>, typically the <code>Training</code> element
+of the <code><a href="tuneTrain.html">tuneTrain()</a></code> result (the final, refined model). The <code>Tuning</code> element (the model
+from the coarse search) can be used as well, e.g. to check whether the refined tuning
+improves the predictions on the test set.</p></dd>
 
 
 <dt id="arg-scale">scale<a class="anchor" aria-label="anchor" href="#arg-scale"></a></dt>

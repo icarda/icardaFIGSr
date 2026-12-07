@@ -46,11 +46,13 @@ makePrediction(
 
 - model:
 
-  A model object. The trained model returned by
-  [`caret::train`](https://rdrr.io/pkg/caret/man/train.html), e.g. the
-  `Training` element of the
+  A model object returned by
+  [`caret::train`](https://rdrr.io/pkg/caret/man/train.html), typically
+  the `Training` element of the
   [`tuneTrain()`](https://icarda.github.io/icardaFIGSr/reference/tuneTrain.md)
-  result.
+  result (the final, refined model). The `Tuning` element (the model
+  from the coarse search) can be used as well, e.g. to check whether the
+  refined tuning improves the predictions on the test set.
 
 - scale:
 

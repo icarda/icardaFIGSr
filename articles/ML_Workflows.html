@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Predictive Modeling using tuneTrain() • icardaFIGSr</title>
+<title>Predictive modeling workflow: tuneTrain, modelingSummary and makePrediction • icardaFIGSr</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Predictive Modeling using tuneTrain()">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Predictive modeling workflow: tuneTrain, modelingSummary and makePrediction">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -49,7 +49,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Predictive Modeling using tuneTrain()</h1>
+      <h1>Predictive modeling workflow: tuneTrain, modelingSummary and makePrediction</h1>
                         <h4 data-toc-skip class="author">Chafik Analy,
 Khadija Aouzal, Zakaria Kehel</h4>
             
@@ -61,81 +61,85 @@ Khadija Aouzal, Zakaria Kehel</h4>
 
     
     
-<div class="section level3">
-<h3 id="binary-classification-balanced-data">Binary classification: balanced data<a class="anchor" aria-label="anchor" href="#binary-classification-balanced-data"></a>
-</h3>
-<p><code>septoriaDurumWC</code> dataset is used to illustrate the binary
-classification of balanced data. This dataset includes monthly data for
-3 climatic variables (tmin, tmax and precipitation), 19 bioclimatic
-variables and evaluation of durum wheat accessions for Septoria
-Tritici.</p>
-<p>The response to Septoria Tritici is labeled as <code>R</code> for
-<code>Resistant</code> and <code>S</code> for
-<code>Susceptible</code>.</p>
+<div class="section level2">
+<h2 id="overview">1. Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
+</h2>
+<p>In FIGS, a model learns the relationship between the environment of
+the collecting sites of evaluated accessions and a trait, and is then
+used to identify the most promising accessions among those not yet
+evaluated. <code>icardaFIGSr</code> covers this in three steps:</p>
+<pre><code>             data (evaluated accessions)
+                         |
+                         v
+   tuneTrain()          train and tune one model
+                         |
+                         v
+   modelingSummary()    compare several methods, choose the best one
+                         |
+                         v
+   makePrediction()     evaluate it on the test set,
+                        then predict new unseen values (unevaluated accessions)</code></pre>
 <ul>
 <li>
-<strong>R (Resistant):</strong> represents samples/observations that
-are resistant to Septoria. This level indicates the wheat genotypes or
-environmental conditions where Septoria’s impact is minimal or
-absent.</li>
+<strong><code><a href="../reference/tuneTrain.html">tuneTrain()</a></code></strong> splits the data into a
+training set and a test set, tunes the model hyperparameters with
+cross-validation on the training set, and reports the model performance
+on the test set.</li>
 <li>
-<strong>S (Susceptible):</strong> represents samples/observations
-that are susceptible to Septoria. This level indicates the wheat
-genotypes or environmental conditions where Septoria’s impact is
-significant.</li>
+<strong><code><a href="../reference/modelingSummary.html">modelingSummary()</a></code></strong> runs
+<code><a href="../reference/tuneTrain.html">tuneTrain()</a></code> for several methods on the same split and the
+same cross-validation folds, and ranks them.</li>
+<li>
+<strong><code><a href="../reference/makePrediction.html">makePrediction()</a></code></strong> applies the chosen
+model to new data: in <em>evaluation mode</em> when the observed values
+are known (e.g. the test set), in <em>prediction mode</em> otherwise
+(unseen observations).</li>
 </ul>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://icarda.github.io/icardaFIGSr/">icardaFIGSr</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://xrobin.github.io/pROC/" class="external-link">pROC</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/topepo/caret" class="external-link">caret</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Load data sample</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"septoriaDurumWC"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Check data is balanced</span></span>
-<span><span class="va">septoriaDurumWC</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">ST_S</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 2</span></span></span>
-<span><span class="co">#&gt;   ST_S      n</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> R       106</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> S        94</span></span>
-<span></span>
-<span><span class="co">## Run binary classification of ST_S with balanced data</span></span>
-<span><span class="va">knn.ST_S</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tuneTrain.html">tuneTrain</a></span><span class="op">(</span>data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">septoriaDurumWC</span><span class="op">)</span>,</span>
-<span>                      y <span class="op">=</span>  <span class="st">'ST_S'</span>,</span>
-<span>                      method <span class="op">=</span> <span class="st">'knn'</span>, <span class="co"># using knn algorithm</span></span>
-<span>                      summary <span class="op">=</span> <span class="va">multiClassSummary</span>, <span class="co"># Important for classification tasks</span></span>
-<span>                      repeats <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<p>Let’s explore the results..</p>
+<p>A key rule: <strong>the model is chosen on the cross-validation
+results, and evaluated once on the test set</strong>. The test set is
+never used to train or choose the model, so its results are an unbiased
+estimate of the performance on unseen values.</p>
+<p>Section 2 walks through the whole workflow on a binary classification
+task. Section 3 shows what changes for multiclass classification and
+regression.</p>
+<p>To keep this vignette quick to build, models are tuned with 5-fold
+cross-validation repeated twice (<code>number = 5, repeats = 2</code>)
+and 5 candidate values per hyperparameter (<code>length = 5</code>). For
+real analyses, the defaults (10-fold cross-validation repeated 10 times,
+10 candidate values) give more stable results.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Plot class probabilities</span></span>
-<span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">ProbabilitiesPlot</span></span></code></pre></div>
-<div class="figure">
-<img src="ML_Workflows_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="Class Probabilities for ST_S using KNN" width="672"><p class="caption">
-Class Probabilities for ST_S using KNN
-</p>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://icarda.github.io/icardaFIGSr/">icardaFIGSr</a></span><span class="op">)</span></span></code></pre></div>
 </div>
+<div class="section level2">
+<h2 id="the-workflow-binary-classification">2. The workflow: binary classification<a class="anchor" aria-label="anchor" href="#the-workflow-binary-classification"></a>
+</h2>
+<p>The <code>septoriaDurumWC</code> dataset contains durum wheat
+accessions evaluated for Septoria tritici blotch (<code>ST_S</code>:
+<code>R</code> = resistant, <code>S</code> = susceptible), with climatic
+variables of their collecting sites (monthly minimum and maximum
+temperature and precipitation, and bioclimatic variables). The aim is to
+identify the accessions most likely to be resistant.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># ROC plot</span></span>
-<span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">ROC_Plot</span></span></code></pre></div>
-<div class="figure">
-<img src="ML_Workflows_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="Roc Plot for ST_S using KNN" width="672"><p class="caption">
-Roc Plot for ST_S using KNN
-</p>
-</div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"septoriaDurumWC"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">septoriaDurumWC</span><span class="op">$</span><span class="va">ST_S</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   R   S </span></span>
+<span><span class="co">#&gt; 106  94</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="train-and-tune-a-model-tunetrain">2.1 Train and tune a model: <code>tuneTrain()</code><a class="anchor" aria-label="anchor" href="#train-and-tune-a-model-tunetrain"></a>
+</h3>
+<p><code>y</code> is a factor, so <code><a href="../reference/tuneTrain.html">tuneTrain()</a></code> performs a
+classification. <code>positive = "R"</code> sets the class of interest,
+used for the confusion matrix and the ROC curve.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Variable importance</span></span>
-<span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">VariableImportance</span></span></code></pre></div>
-<div class="figure">
-<img src="ML_Workflows_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="Variable Importance for ST_S using KNN" width="672"><p class="caption">
-Variable Importance for ST_S using KNN
-</p>
-</div>
+<code class="sourceCode R"><span><span class="va">knn.ST_S</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tuneTrain.html">tuneTrain</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">septoriaDurumWC</span>,</span>
+<span>                      y <span class="op">=</span> <span class="st">"ST_S"</span>,</span>
+<span>                      method <span class="op">=</span> <span class="st">"knn"</span>,</span>
+<span>                      positive <span class="op">=</span> <span class="st">"R"</span>,</span>
+<span>                      number <span class="op">=</span> <span class="fl">5</span>, repeats <span class="op">=</span> <span class="fl">2</span>, length <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
+<p>The model performance on the test set:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Model quality</span></span>
-<span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">ModelQuality</span></span>
+<code class="sourceCode R"><span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">ModelQuality</span></span>
 <span><span class="co">#&gt; Confusion Matrix and Statistics</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;           Reference</span></span>
@@ -163,447 +167,314 @@ Variable Importance for ST_S using KNN
 <span><span class="co">#&gt;                                           </span></span>
 <span><span class="co">#&gt;        'Positive' Class : R               </span></span>
 <span><span class="co">#&gt; </span></span>
-<span></span>
-<span><span class="co"># Training object</span></span>
-<span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">Training</span></span>
-<span><span class="co">#&gt; k-Nearest Neighbors </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; 141 samples</span></span>
-<span><span class="co">#&gt;  55 predictor</span></span>
-<span><span class="co">#&gt;   2 classes: 'R', 'S' </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Pre-processing: centered (55), scaled (55) </span></span>
-<span><span class="co">#&gt; Resampling: Cross-Validated (10 fold, repeated 3 times) </span></span>
-<span><span class="co">#&gt; Summary of sample sizes: 126, 127, 127, 127, 127, 128, ... </span></span>
-<span><span class="co">#&gt; Resampling results across tuning parameters:</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   k  logLoss   AUC        prAUC      Accuracy   Kappa      F1       </span></span>
-<span><span class="co">#&gt;   3  5.578817  0.6519487  0.6852779  0.6233089  0.2428749  0.6302828</span></span>
-<span><span class="co">#&gt;   4  3.240550  0.6541312  0.6809749  0.6160928  0.2324486  0.6116665</span></span>
-<span><span class="co">#&gt;   5  2.520929  0.6518211  0.6703715  0.6304029  0.2662652  0.6090447</span></span>
-<span><span class="co">#&gt;   6  1.730480  0.6350765  0.6556762  0.6063858  0.2179131  0.5832534</span></span>
-<span><span class="co">#&gt;   7  1.346676  0.6298753  0.6486829  0.6229182  0.2531358  0.5959531</span></span>
-<span><span class="co">#&gt;   Sensitivity  Specificity  Pos_Pred_Value  Neg_Pred_Value  Precision</span></span>
-<span><span class="co">#&gt;   0.6184524    0.6261905    0.6706421       0.6007335       0.6706421</span></span>
-<span><span class="co">#&gt;   0.5732143    0.6626984    0.6781806       0.5702201       0.6781806</span></span>
-<span><span class="co">#&gt;   0.5505952    0.7206349    0.6981349       0.5886051       0.6981349</span></span>
-<span><span class="co">#&gt;   0.5321429    0.6896825    0.6653704       0.5669108       0.6653704</span></span>
-<span><span class="co">#&gt;   0.5333333    0.7253968    0.6976190       0.5808598       0.6976190</span></span>
-<span><span class="co">#&gt;   Recall     Detection_Rate  Balanced_Accuracy</span></span>
-<span><span class="co">#&gt;   0.6184524  0.3294872       0.6223214        </span></span>
-<span><span class="co">#&gt;   0.5732143  0.3057875       0.6179563        </span></span>
-<span><span class="co">#&gt;   0.5505952  0.2937241       0.6356151        </span></span>
-<span><span class="co">#&gt;   0.5321429  0.2840171       0.6109127        </span></span>
-<span><span class="co">#&gt;   0.5333333  0.2843346       0.6293651        </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Accuracy was used to select the optimal model using the largest value.</span></span>
-<span><span class="co">#&gt; The final value used for the model was k = 5.</span></span>
-<span></span>
-<span><span class="co"># Tuning object</span></span>
-<span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">Tuning</span></span>
-<span><span class="co">#&gt; k-Nearest Neighbors </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; 141 samples</span></span>
-<span><span class="co">#&gt;  55 predictor</span></span>
-<span><span class="co">#&gt;   2 classes: 'R', 'S' </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Pre-processing: centered (55), scaled (55) </span></span>
-<span><span class="co">#&gt; Resampling: Cross-Validated (10 fold, repeated 3 times) </span></span>
-<span><span class="co">#&gt; Summary of sample sizes: 126, 127, 127, 127, 127, 128, ... </span></span>
-<span><span class="co">#&gt; Resampling results across tuning parameters:</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   k   logLoss    AUC        prAUC      Accuracy   Kappa      F1       </span></span>
-<span><span class="co">#&gt;    5  2.5209294  0.6518211  0.6703715  0.6327839  0.2710271  0.6098994</span></span>
-<span><span class="co">#&gt;    7  1.3466764  0.6298753  0.6486829  0.6229182  0.2531358  0.5959531</span></span>
-<span><span class="co">#&gt;    9  1.2784133  0.6040675  0.6266710  0.6038462  0.2169613  0.5745126</span></span>
-<span><span class="co">#&gt;   11  0.9451790  0.6134921  0.6321459  0.6074481  0.2257342  0.5678823</span></span>
-<span><span class="co">#&gt;   13  0.7705769  0.6250283  0.6371485  0.6101709  0.2291272  0.5794418</span></span>
-<span><span class="co">#&gt;   15  0.6790751  0.6372732  0.6474107  0.6205372  0.2514703  0.5862406</span></span>
-<span><span class="co">#&gt;   17  0.6788754  0.6214215  0.6341831  0.5947985  0.1993237  0.5589354</span></span>
-<span><span class="co">#&gt;   19  0.6737221  0.6161139  0.6328890  0.6077900  0.2273115  0.5640419</span></span>
-<span><span class="co">#&gt;   21  0.6677000  0.6218041  0.6441636  0.5960440  0.2038360  0.5587186</span></span>
-<span><span class="co">#&gt;   23  0.6673214  0.6153628  0.6424293  0.5839316  0.1792798  0.5474596</span></span>
-<span><span class="co">#&gt;   Sensitivity  Specificity  Pos_Pred_Value  Neg_Pred_Value  Precision</span></span>
-<span><span class="co">#&gt;   0.5505952    0.7253968    0.7003571       0.5909199       0.7003571</span></span>
-<span><span class="co">#&gt;   0.5333333    0.7253968    0.6976190       0.5808598       0.6976190</span></span>
-<span><span class="co">#&gt;   0.5101190    0.7126984    0.6792063       0.5600529       0.6792063</span></span>
-<span><span class="co">#&gt;   0.5065476    0.7253968    0.6964093       0.5724076       0.6964093</span></span>
-<span><span class="co">#&gt;   0.5238095    0.7103175    0.6808141       0.5758261       0.6808141</span></span>
-<span><span class="co">#&gt;   0.5255952    0.7325397    0.7050204       0.5865801       0.7050204</span></span>
-<span><span class="co">#&gt;   0.4988095    0.7047619    0.6713095       0.5568074       0.6713095</span></span>
-<span><span class="co">#&gt;   0.4892857    0.7444444    0.6976118       0.5589983       0.6976118</span></span>
-<span><span class="co">#&gt;   0.4988095    0.7103175    0.6719444       0.5555902       0.6719444</span></span>
-<span><span class="co">#&gt;   0.4952381    0.6888889    0.6536376       0.5484955       0.6536376</span></span>
-<span><span class="co">#&gt;   Recall     Detection_Rate  Balanced_Accuracy</span></span>
-<span><span class="co">#&gt;   0.5505952  0.2937241       0.6379960        </span></span>
-<span><span class="co">#&gt;   0.5333333  0.2843346       0.6293651        </span></span>
-<span><span class="co">#&gt;   0.5101190  0.2720879       0.6114087        </span></span>
-<span><span class="co">#&gt;   0.5065476  0.2698413       0.6159722        </span></span>
-<span><span class="co">#&gt;   0.5238095  0.2792308       0.6170635        </span></span>
-<span><span class="co">#&gt;   0.5255952  0.2795726       0.6290675        </span></span>
-<span><span class="co">#&gt;   0.4988095  0.2657631       0.6017857        </span></span>
-<span><span class="co">#&gt;   0.4892857  0.2606593       0.6168651        </span></span>
-<span><span class="co">#&gt;   0.4988095  0.2651038       0.6045635        </span></span>
-<span><span class="co">#&gt;   0.4952381  0.2632234       0.5920635        </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Accuracy was used to select the optimal model using the largest value.</span></span>
-<span><span class="co">#&gt; The final value used for the model was k = 5.</span></span></code></pre></div>
-<blockquote>
-<p><em>Note the difference between Model Training and Tuning objects at
-the end of the output. The final hyperparameter value is different (6 vs
-7).</em></p>
-</blockquote>
+<span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">AUC</span></span>
+<span><span class="co">#&gt; $`R vs Rest`</span></span>
+<span><span class="co">#&gt; [1] 0.6895</span></span></code></pre></div>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># You can also access the training and testing datasets from the resulted list</span></span>
-<span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">`Training Data`</span></span>
-<span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">`Test Data`</span> </span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">ROC_Curves</span></span>
+<span><span class="co">#&gt; $`R vs Rest`</span></span></code></pre></div>
+<div class="figure">
+<img src="ML_Workflows_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="ROC curve of the KNN model on the test set" width="672"><p class="caption">
+ROC curve of the KNN model on the test set
+</p>
 </div>
-<div class="section level3">
-<h3 id="binary-classification-imbalanced-data">Binary classification: imbalanced data<a class="anchor" aria-label="anchor" href="#binary-classification-imbalanced-data"></a>
-</h3>
-<p><code>BarleyRNOWC</code> dataset is used to illustrate the binary
-classification of imbalanced data, with the purpose of modeling the
-response classification of barley Kernel row number type to climate
-variables.</p>
-<p>The response variable RNO categorizes barley into the following
-levels:</p>
-<ul>
-<li>
-<strong>1 (Six-rowed):</strong> represents barley genotypes with six
-distinct rows of kernels on the spike.</li>
-<li>
-<strong>2 (Two-rowed):</strong> represents barley genotypes with two
-distinct rows of kernels on the spike.</li>
-<li>
-<strong>3 (Two-rowed - rudimentary florets):</strong> represents
-two-rowed barley with underdeveloped or rudimentary florets.</li>
-<li>
-<strong>4 (Irregular lateral florets):</strong> represents barley
-genotypes with irregularly developed lateral florets on the spike.</li>
-<li>
-<strong>5 (Irregular: 2 and 6 rows):</strong> represents
-heterogeneous genotypes showing spikes with both two-rowed and six-rowed
-characteristics.</li>
-<li>
-<strong>10 (Heterogeneous):</strong> represents a genetically
-diverse group with mixed spike structures.</li>
-</ul>
-<p>For this example, we use only the first 2 categories :
-<code>six-rowed</code> (cl_1) and <code>two-rowed</code> (cl_2).</p>
+<p>The climatic variables that contribute most to the model:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Load sample data</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">BarleyRNOWC</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Count classes for data imbalance check</span></span>
-<span><span class="va">BarleyRNOWC</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">RNO</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   RNO   n</span></span>
-<span><span class="co">#&gt; 1   1 170</span></span>
-<span><span class="co">#&gt; 2   2  30</span></span>
-<span></span>
-<span><span class="co">## Binary classification of RNO</span></span>
-<span><span class="va">rf.RNO</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tuneTrain.html">tuneTrain</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">BarleyRNOWC</span>,</span>
-<span>                      y <span class="op">=</span> <span class="st">'RNO'</span>,</span>
-<span>                      method <span class="op">=</span> <span class="st">'rf'</span>,</span>
-<span>                      summary <span class="op">=</span> <span class="va">multiClassSummary</span>,</span>
-<span>                      imbalanceMethod <span class="op">=</span> <span class="st">"up"</span>,</span>
-<span>                      process <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"scale"</span>, <span class="st">"center"</span><span class="op">)</span>,</span>
-<span>                      repeats <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># same outputs of binary classification task</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">rf.RNO</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "Tuning"             "Training"           "Training Data"     </span></span>
-<span><span class="co">#&gt; [4] "Test Data"          "Predictions"        "VariableImportance"</span></span>
-<span><span class="co">#&gt; [7] "ModelQuality"       "ProbabilitiesPlot"  "ROC_Plot"</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">VariableImportance</span></span></code></pre></div>
+<div class="figure">
+<img src="ML_Workflows_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="Variable importance of the KNN model" width="672"><p class="caption">
+Variable importance of the KNN model
+</p>
+</div>
+<p>Tuning is done in two stages: a coarse search over
+<code>length</code> candidate values (returned as <code>Tuning</code>),
+then, for KNN, random forest, SVM and neural networks, a refined search
+around the best value (returned as <code>Training</code>).
+<code>Training</code> is the final model: all the results above come
+from it.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">## Plot class probabilities</span></span>
-<span><span class="va">rf.RNO</span><span class="op">$</span><span class="va">ProbabilitiesPlot</span></span></code></pre></div>
-<div class="figure">
-<img src="ML_Workflows_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="Class Probabilities for RNO using Random Forest" width="672"><p class="caption">
-Class Probabilities for RNO using Random Forest
-</p>
+<code class="sourceCode R"><span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">Tuning</span><span class="op">$</span><span class="va">bestTune</span></span>
+<span><span class="co">#&gt;   k</span></span>
+<span><span class="co">#&gt; 1 5</span></span>
+<span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">Training</span><span class="op">$</span><span class="va">bestTune</span></span>
+<span><span class="co">#&gt;   k</span></span>
+<span><span class="co">#&gt; 3 5</span></span></code></pre></div>
 </div>
+<div class="section level3">
+<h3 id="compare-methods-modelingsummary">2.2 Compare methods: <code>modelingSummary()</code><a class="anchor" aria-label="anchor" href="#compare-methods-modelingsummary"></a>
+</h3>
+<p><code><a href="../reference/modelingSummary.html">modelingSummary()</a></code> trains several methods with
+<code><a href="../reference/tuneTrain.html">tuneTrain()</a></code> and ranks them on the cross-validation results.
+All models share the same training/test split and the same
+cross-validation folds, so they are compared fold by fold. With the same
+settings and seed, its KNN model is the same as
+<code>knn.ST_S</code>.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">## ROC plot</span></span>
-<span><span class="va">rf.RNO</span><span class="op">$</span><span class="va">ROC_Plot</span></span></code></pre></div>
-<div class="figure">
-<img src="ML_Workflows_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="Roc Plot for RNO using Random Forest" width="672"><p class="caption">
-Roc Plot for RNO using Random Forest
-</p>
-</div>
+<code class="sourceCode R"><span><span class="va">models.ST_S</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/modelingSummary.html">modelingSummary</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">septoriaDurumWC</span>,</span>
+<span>                               y <span class="op">=</span> <span class="st">"ST_S"</span>,</span>
+<span>                               methods <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"knn"</span>, <span class="st">"rf"</span>, <span class="st">"svmLinear2"</span><span class="op">)</span>,</span>
+<span>                               metric <span class="op">=</span> <span class="st">"AUC"</span>,</span>
+<span>                               positive <span class="op">=</span> <span class="st">"R"</span>,</span>
+<span>                               number <span class="op">=</span> <span class="fl">5</span>, repeats <span class="op">=</span> <span class="fl">2</span>, length <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">models.ST_S</span><span class="op">$</span><span class="va">Ranking</span></span>
+<span><span class="co">#&gt;   Rank     Method CV_Mean  CV_SD Test_Accuracy Test_Kappa Test_BalancedAccuracy</span></span>
+<span><span class="co">#&gt; 1    1         rf  0.6705 0.1072        0.6441     0.2801                0.6388</span></span>
+<span><span class="co">#&gt; 2    2        knn  0.6460 0.0730        0.7119     0.4252                0.7137</span></span>
+<span><span class="co">#&gt; 3    3 svmLinear2  0.6342 0.1048        0.6780     0.3576                0.6797</span></span>
+<span><span class="co">#&gt;   Test_AUC</span></span>
+<span><span class="co">#&gt; 1   0.6636</span></span>
+<span><span class="co">#&gt; 2   0.6895</span></span>
+<span><span class="co">#&gt; 3   0.7028</span></span></code></pre></div>
+<p><code>CV_Mean</code> and <code>CV_SD</code> are the mean and standard
+deviation of the AUC across the cross-validation folds, used for the
+ranking. The test-set metrics (<code>Test_</code> columns) are given for
+information only.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">## Variable importance</span></span>
-<span><span class="va">rf.RNO</span><span class="op">$</span><span class="va">VariableImportance</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">models.ST_S</span><span class="op">$</span><span class="va">RankingPlot</span></span></code></pre></div>
 <div class="figure">
-<img src="ML_Workflows_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="Variable Importance for RNO using Random Forest" width="672"><p class="caption">
-Variable Importance for RNO using Random Forest
+<img src="ML_Workflows_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="AUC of each model across the cross-validation folds" width="672"><p class="caption">
+AUC of each model across the cross-validation folds
 </p>
 </div>
-</div>
-<div class="section level3">
-<h3 id="regression">Regression<a class="anchor" aria-label="anchor" href="#regression"></a>
-</h3>
-<p><code>DurumWheatDHEWC</code> dataset is designed for modeling climate
-impacts on the days to heading (DHE) of durum wheat. It contains
-multiple columns representing climate variables, which are used as
-predictors, and a numeric response variable, DHE, which indicates the
-number of days required for durum wheat to reach the heading stage.</p>
+<p>The paired comparison tests whether the differences in AUC between
+models are significant (estimates above the diagonal, adjusted p-values
+below it). When they are not, the models perform similarly, and the
+simpler or faster one can be preferred.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Load sample data for regression task</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"DurumWheatDHEWC"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co">## Regression of DHE (days to heading)</span></span>
-<span><span class="va">svm.DHE</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tuneTrain.html">tuneTrain</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">DurumWheatDHEWC</span>,</span>
-<span>                      y <span class="op">=</span>  <span class="st">'DHE'</span>,</span>
-<span>                      method <span class="op">=</span> <span class="st">'svmLinear2'</span>,</span>
-<span>                      summary <span class="op">=</span> <span class="va">defaultSummary</span>,</span>
-<span>                      repeats <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Regression outputs</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">svm.DHE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "Tuning"                       "Training"                    </span></span>
-<span><span class="co">#&gt; [3] "Training Data"                "Test Data"                   </span></span>
-<span><span class="co">#&gt; [5] "Predictions"                  "VariableImportance"          </span></span>
-<span><span class="co">#&gt; [7] "QualityMetrics"               "Residuals vs. Predicted Plot"</span></span>
-<span><span class="co">#&gt; [9] "Predicted vs. Actual Plot"</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">models.ST_S</span><span class="op">$</span><span class="va">CVDifferences</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Call:</span></span>
+<span><span class="co">#&gt; summary.diff.resamples(object = models.ST_S$CVDifferences)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; p-value adjustment: bonferroni </span></span>
+<span><span class="co">#&gt; Upper diagonal: estimates of the difference</span></span>
+<span><span class="co">#&gt; Lower diagonal: p-value for H0: difference = 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; AUC </span></span>
+<span><span class="co">#&gt;            rf     knn     svmLinear2</span></span>
+<span><span class="co">#&gt; rf                0.02454 0.03626   </span></span>
+<span><span class="co">#&gt; knn        0.3978         0.01172   </span></span>
+<span><span class="co">#&gt; svmLinear2 0.5655 1.0000</span></span></code></pre></div>
+<p>Each element of <code>Models</code> is a complete
+<code><a href="../reference/tuneTrain.html">tuneTrain()</a></code> result. We keep the best-ranked one,
+<strong>rf</strong>:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">svm.DHE</span><span class="op">$</span><span class="va">VariableImportance</span></span></code></pre></div>
-<div class="figure">
-<img src="ML_Workflows_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="Variable Importance for DHE" width="672"><p class="caption">
-Variable Importance for DHE
-</p>
+<code class="sourceCode R"><span><span class="va">best</span> <span class="op">&lt;-</span> <span class="va">models.ST_S</span><span class="op">$</span><span class="va">Models</span><span class="op">[[</span><span class="va">models.ST_S</span><span class="op">$</span><span class="va">BestMethod</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
 </div>
+<div class="section level3">
+<h3 id="evaluate-the-chosen-model-makeprediction-evaluation-mode">2.3 Evaluate the chosen model: <code>makePrediction()</code>,
+evaluation mode<a class="anchor" aria-label="anchor" href="#evaluate-the-chosen-model-makeprediction-evaluation-mode"></a>
+</h3>
+<p>The test set contains the observed scores, so
+<code><a href="../reference/makePrediction.html">makePrediction()</a></code> compares the predictions with them and,
+with <code>auc = TRUE</code>, returns the ROC curve and AUC.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">svm.DHE</span><span class="op">$</span><span class="va">QualityMetrics</span></span>
-<span><span class="co">#&gt;      RMSE  Rsquared       MAE </span></span>
-<span><span class="co">#&gt; 4.1181546 0.4498833 3.2874291</span></span>
-<span><span class="va">svm.DHE</span><span class="op">$</span><span class="va">`Predicted vs. Actual Plot`</span></span></code></pre></div>
-<div class="figure">
-<img src="ML_Workflows_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="Predicted vs Actual DHE" width="672"><p class="caption">
-Predicted vs Actual DHE
-</p>
-</div>
+<code class="sourceCode R"><span><span class="va">best.eval</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/makePrediction.html">makePrediction</a></span><span class="op">(</span>newdata <span class="op">=</span> <span class="va">best</span><span class="op">$</span><span class="va">`Test Data`</span>,</span>
+<span>                            y <span class="op">=</span> <span class="st">"ST_S"</span>,</span>
+<span>                            model <span class="op">=</span> <span class="va">best</span><span class="op">$</span><span class="va">Training</span>,</span>
+<span>                            positive <span class="op">=</span> <span class="st">"R"</span>,</span>
+<span>                            auc <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span>Predicted <span class="op">=</span> <span class="va">best.eval</span><span class="op">$</span><span class="va">Predictions</span>, Observed <span class="op">=</span> <span class="va">best</span><span class="op">$</span><span class="va">`Test Data`</span><span class="op">$</span><span class="va">ST_S</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          Observed</span></span>
+<span><span class="co">#&gt; Predicted  R  S</span></span>
+<span><span class="co">#&gt;         R 23 13</span></span>
+<span><span class="co">#&gt;         S  8 15</span></span>
+<span><span class="va">best.eval</span><span class="op">$</span><span class="va">AUC</span></span>
+<span><span class="co">#&gt; $`R vs Rest`</span></span>
+<span><span class="co">#&gt; [1] 0.6636</span></span></code></pre></div>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">svm.DHE</span><span class="op">$</span><span class="va">`Residuals vs. Predicted Plot`</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">best.eval</span><span class="op">$</span><span class="va">ClassProbabilitiesPlot</span></span></code></pre></div>
 <div class="figure">
-<img src="ML_Workflows_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="Residuals vs predicted DHE" width="672"><p class="caption">
-Residuals vs predicted DHE
+<img src="ML_Workflows_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="Predicted probabilities of each class on the test set" width="672"><p class="caption">
+Predicted probabilities of each class on the test set
 </p>
 </div>
 </div>
 <div class="section level3">
-<h3 id="multiclass-classification">Multiclass classification<a class="anchor" aria-label="anchor" href="#multiclass-classification"></a>
+<h3 id="predict-scores-for-unevaluated-accessions-makeprediction-prediction-mode">2.4 Predict scores for unevaluated accessions:
+<code>makePrediction()</code>, prediction mode<a class="anchor" aria-label="anchor" href="#predict-scores-for-unevaluated-accessions-makeprediction-prediction-mode"></a>
 </h3>
-<p>In this case, we use the same <code>DurumWheatDHEWC</code> dataset to
-create days to heading classes variable (DHE_Class) to fit a multiclass
-model. DHE_classes are descibed as follows:</p>
+<p>For accessions that have not been evaluated, <code>y</code> is not
+given (or is not a column of <code>newdata</code>). Here the test set
+accessions, without their scores, play the role of new accessions.
+<code><a href="../reference/makePrediction.html">makePrediction()</a></code> checks that all the predictors used by the
+model are in <code>newdata</code>.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">new_accessions</span> <span class="op">&lt;-</span> <span class="va">best</span><span class="op">$</span><span class="va">`Test Data`</span></span>
+<span><span class="va">new_accessions</span><span class="op">$</span><span class="va">ST_S</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
+<span></span>
+<span><span class="va">best.new</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/makePrediction.html">makePrediction</a></span><span class="op">(</span>newdata <span class="op">=</span> <span class="va">new_accessions</span>, model <span class="op">=</span> <span class="va">best</span><span class="op">$</span><span class="va">Training</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">best.new</span><span class="op">$</span><span class="va">Predictions</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  R  S </span></span>
+<span><span class="co">#&gt; 36 23</span></span></code></pre></div>
+<p>The class probabilities rank the accessions, from the most to the
+least likely to be resistant: the top of the list is the FIGS subset to
+evaluate first.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ranked</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">new_accessions</span>, <span class="va">best.new</span><span class="op">$</span><span class="va">ClassProbabilities</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ranked</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">ranked</span><span class="op">$</span><span class="va">R</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R"</span>, <span class="st">"S"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="co">#&gt;         R     S</span></span>
+<span><span class="co">#&gt; 65  0.978 0.022</span></span>
+<span><span class="co">#&gt; 163 0.976 0.024</span></span>
+<span><span class="co">#&gt; 177 0.964 0.036</span></span>
+<span><span class="co">#&gt; 162 0.958 0.042</span></span>
+<span><span class="co">#&gt; 32  0.948 0.052</span></span>
+<span><span class="co">#&gt; 136 0.946 0.054</span></span>
+<span><span class="co">#&gt; 123 0.922 0.078</span></span>
+<span><span class="co">#&gt; 102 0.888 0.112</span></span>
+<span><span class="co">#&gt; 98  0.880 0.120</span></span>
+<span><span class="co">#&gt; 1   0.824 0.176</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="other-tasks">3. Other tasks<a class="anchor" aria-label="anchor" href="#other-tasks"></a>
+</h2>
+<p>The workflow is the same for other tasks; only the target variable
+and the evaluation metrics change. The <code>DurumWheatDHEWC</code>
+dataset contains the days to heading (<code>DHE</code>) of durum wheat
+accessions, with the climatic variables of their collecting sites.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"DurumWheatDHEWC"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">DurumWheatDHEWC</span><span class="op">$</span><span class="va">DHE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
+<span><span class="co">#&gt;   164.0   169.0   174.0   173.4   178.0   188.0</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="multiclass-classification">3.1 Multiclass classification<a class="anchor" aria-label="anchor" href="#multiclass-classification"></a>
+</h3>
+<p>The days to heading are grouped into three classes: <code>1</code>
+(early, 172 days or less), <code>2</code> (intermediate, 173 to 180
+days) and <code>3</code> (late, more than 180 days). <code>DHE</code>
+itself is removed from the predictors, since the classes are derived
+from it.</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dhe_class</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">DurumWheatDHEWC</span><span class="op">)</span></span>
+<span><span class="va">dhe_class</span><span class="op">$</span><span class="va">DHE_class</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">dhe_class</span><span class="op">$</span><span class="va">DHE</span>, breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="fl">172</span>, <span class="fl">180</span>, <span class="cn">Inf</span><span class="op">)</span>,</span>
+<span>                           labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1"</span>, <span class="st">"2"</span>, <span class="st">"3"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">dhe_class</span><span class="op">$</span><span class="va">DHE</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">dhe_class</span><span class="op">$</span><span class="va">DHE_class</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  1  2  3 </span></span>
+<span><span class="co">#&gt; 96 87 10</span></span></code></pre></div>
+<p>The late class is rare: <code>imbalanceMethod = "up"</code> upsamples
+it in the training folds, so the model does not ignore it.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rf.DHE_class</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tuneTrain.html">tuneTrain</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">dhe_class</span>,</span>
+<span>                          y <span class="op">=</span> <span class="st">"DHE_class"</span>,</span>
+<span>                          method <span class="op">=</span> <span class="st">"rf"</span>,</span>
+<span>                          imbalanceMethod <span class="op">=</span> <span class="st">"up"</span>,</span>
+<span>                          number <span class="op">=</span> <span class="fl">5</span>, repeats <span class="op">=</span> <span class="fl">2</span>, length <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">rf.DHE_class</span><span class="op">$</span><span class="va">ModelQuality</span><span class="op">$</span><span class="va">table</span></span>
+<span><span class="co">#&gt;           Reference</span></span>
+<span><span class="co">#&gt; Prediction  1  2  3</span></span>
+<span><span class="co">#&gt;          1 19  7  1</span></span>
+<span><span class="co">#&gt;          2  9 15  2</span></span>
+<span><span class="co">#&gt;          3  0  4  0</span></span>
+<span><span class="va">rf.DHE_class</span><span class="op">$</span><span class="va">ModelQuality</span><span class="op">$</span><span class="va">byClass</span><span class="op">[</span>, <span class="st">"Balanced Accuracy"</span><span class="op">]</span></span>
+<span><span class="co">#&gt;  Class: 1  Class: 2  Class: 3 </span></span>
+<span><span class="co">#&gt; 0.7013547 0.6110422 0.4629630</span></span></code></pre></div>
+<p>Without <code>positive</code>, <code><a href="../reference/makePrediction.html">makePrediction()</a></code> computes
+a One-vs-Rest ROC curve and AUC for every class, and the overall
+multiclass AUC of Hand &amp; Till (2001), which is not affected by class
+imbalance.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rf.eval</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/makePrediction.html">makePrediction</a></span><span class="op">(</span>newdata <span class="op">=</span> <span class="va">rf.DHE_class</span><span class="op">$</span><span class="va">`Test Data`</span>,</span>
+<span>                          y <span class="op">=</span> <span class="st">"DHE_class"</span>,</span>
+<span>                          model <span class="op">=</span> <span class="va">rf.DHE_class</span><span class="op">$</span><span class="va">Training</span>,</span>
+<span>                          auc <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">rf.eval</span><span class="op">$</span><span class="va">AUC</span></span>
+<span><span class="co">#&gt; $`1 vs Rest`</span></span>
+<span><span class="co">#&gt; [1] 0.7611</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $`2 vs Rest`</span></span>
+<span><span class="co">#&gt; [1] 0.6228</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $`3 vs Rest`</span></span>
+<span><span class="co">#&gt; [1] 0.6451</span></span>
+<span><span class="va">rf.eval</span><span class="op">$</span><span class="va">AUC_HandTill</span></span>
+<span><span class="co">#&gt; [1] 0.6515</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rf.eval</span><span class="op">$</span><span class="va">ROC_Curves</span><span class="op">[[</span><span class="st">"3 vs Rest"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<div class="figure">
+<img src="ML_Workflows_files/figure-html/unnamed-chunk-21-1.png" class="r-plt" alt="One-vs-Rest ROC curve of the late class on the test set" width="672"><p class="caption">
+One-vs-Rest ROC curve of the late class on the test set
+</p>
+</div>
+</div>
+<div class="section level3">
+<h3 id="regression">3.2 Regression<a class="anchor" aria-label="anchor" href="#regression"></a>
+</h3>
+<p><code>DHE</code> is numeric, so <code><a href="../reference/tuneTrain.html">tuneTrain()</a></code> and
+<code><a href="../reference/modelingSummary.html">modelingSummary()</a></code> perform a regression. Models are ranked
+on <code>RMSE</code> (lower is better); <code>Rsquared</code> and
+<code>MAE</code> can be used as well.</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dhe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">DurumWheatDHEWC</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">models.DHE</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/modelingSummary.html">modelingSummary</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">dhe</span>,</span>
+<span>                              y <span class="op">=</span> <span class="st">"DHE"</span>,</span>
+<span>                              methods <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"knn"</span>, <span class="st">"svmLinear2"</span><span class="op">)</span>,</span>
+<span>                              metric <span class="op">=</span> <span class="st">"RMSE"</span>,</span>
+<span>                              number <span class="op">=</span> <span class="fl">5</span>, repeats <span class="op">=</span> <span class="fl">2</span>, length <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">models.DHE</span><span class="op">$</span><span class="va">Ranking</span></span>
+<span><span class="co">#&gt;   Rank     Method CV_Mean  CV_SD Test_RMSE Test_Rsquared Test_MAE</span></span>
+<span><span class="co">#&gt; 1    1        knn  4.4430 0.5975    4.2646        0.4300   3.2386</span></span>
+<span><span class="co">#&gt; 2    2 svmLinear2  4.5255 0.6078    4.1182        0.4499   3.2874</span></span>
+<span></span>
+<span><span class="va">best.DHE</span> <span class="op">&lt;-</span> <span class="va">models.DHE</span><span class="op">$</span><span class="va">Models</span><span class="op">[[</span><span class="va">models.DHE</span><span class="op">$</span><span class="va">BestMethod</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<p>On the test set, <code><a href="../reference/tuneTrain.html">tuneTrain()</a></code> returns the RMSE, R² and
+MAE, and a plot of the predicted against the observed values.</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">best.DHE</span><span class="op">$</span><span class="va">QualityMetrics</span></span>
+<span><span class="co">#&gt;     RMSE Rsquared      MAE </span></span>
+<span><span class="co">#&gt; 4.264626 0.429993 3.238636</span></span>
+<span><span class="va">best.DHE</span><span class="op">$</span><span class="va">`Predicted vs. Actual Plot`</span></span></code></pre></div>
+<div class="figure">
+<img src="ML_Workflows_files/figure-html/unnamed-chunk-23-1.png" class="r-plt" alt="Predicted vs observed days to heading on the test set" width="672"><p class="caption">
+Predicted vs observed days to heading on the test set
+</p>
+</div>
+<p>In evaluation mode, <code><a href="../reference/makePrediction.html">makePrediction()</a></code> returns the
+residuals plot; in prediction mode, the predicted values only.</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dhe.eval</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/makePrediction.html">makePrediction</a></span><span class="op">(</span>newdata <span class="op">=</span> <span class="va">best.DHE</span><span class="op">$</span><span class="va">`Test Data`</span>, y <span class="op">=</span> <span class="st">"DHE"</span>,</span>
+<span>                           model <span class="op">=</span> <span class="va">best.DHE</span><span class="op">$</span><span class="va">Training</span><span class="op">)</span></span>
+<span><span class="va">dhe.eval</span><span class="op">$</span><span class="va">ResidualsVsPredictedPlot</span></span></code></pre></div>
+<div class="figure">
+<img src="ML_Workflows_files/figure-html/unnamed-chunk-24-1.png" class="r-plt" alt="Residuals vs predicted days to heading on the test set" width="672"><p class="caption">
+Residuals vs predicted days to heading on the test set
+</p>
+</div>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
+<span><span class="va">new_dhe</span> <span class="op">&lt;-</span> <span class="va">best.DHE</span><span class="op">$</span><span class="va">`Test Data`</span></span>
+<span><span class="va">new_dhe</span><span class="op">$</span><span class="va">DHE</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/makePrediction.html">makePrediction</a></span><span class="op">(</span>newdata <span class="op">=</span> <span class="va">new_dhe</span>, model <span class="op">=</span> <span class="va">best.DHE</span><span class="op">$</span><span class="va">Training</span><span class="op">)</span><span class="op">$</span><span class="va">Predictions</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 178.4 178.0 176.8 178.0 171.5 170.2</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="practical-tips">4. Practical tips<a class="anchor" aria-label="anchor" href="#practical-tips"></a>
+</h2>
 <ul>
 <li>
-<strong>1 (Early):</strong> Represents samples/observations with
-early days to heading, indicating adaptability to shorter growing
-seasons or favorable early-season conditions.</li>
+<strong>Speed vs stability</strong>: <code>number</code>,
+<code>repeats</code> and <code>length</code> control the number of
+models fitted. Small values are fine to explore; the defaults give more
+stable estimates. <code>parallelComputing = TRUE</code> uses several
+cores.</li>
 <li>
-<strong>2 (Intermediate):</strong> Represents samples/observations
-with moderate days to heading, indicating typical or average responses
-under given environmental conditions.</li>
+<strong>Methods</strong>: any <code>caret</code> method can be used
+(<code>names(caret::getModelInfo())</code>);
+<code><a href="../reference/modelingSummary.html">modelingSummary()</a></code> skips the methods whose packages are not
+installed, with a warning.</li>
 <li>
-<strong>3 (Late):</strong> Represents samples/observations with late
-days to heading, suggesting adaptability to longer growing seasons or
-late-season conditions.</li>
+<strong>Reproducibility</strong>: the <code>seed</code> argument
+(default <code>1234</code>) fixes the split and the folds. Models
+trained with the same data, settings and seed can be compared
+directly.</li>
 </ul>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Create DHE Classes from DurumWheatDHEWC dataset</span></span>
-<span><span class="va">DurumWheatDHEWC</span><span class="op">$</span><span class="va">DHE_class</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span></span>
-<span>  <span class="va">DurumWheatDHEWC</span><span class="op">$</span><span class="va">DHE</span> <span class="op">&lt;=</span> <span class="fl">172</span>, <span class="st">"1"</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">DurumWheatDHEWC</span><span class="op">$</span><span class="va">DHE</span> <span class="op">&lt;=</span> <span class="fl">180</span>, <span class="st">"2"</span>, <span class="st">"3"</span><span class="op">)</span></span>
-<span> <span class="op">)</span></span>
-<span> </span>
-<span><span class="co"># Convert to factor </span></span>
-<span><span class="va">DurumWheatDHEWC</span><span class="op">$</span><span class="va">DHE_class</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">DurumWheatDHEWC</span><span class="op">$</span><span class="va">DHE_class</span><span class="op">)</span></span>
-<span>   </span>
-<span><span class="co"># Count classes for data imbalance check</span></span>
-<span><span class="va">DurumWheatDHEWC</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>   <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">DHE_class</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   DHE_class  n</span></span>
-<span><span class="co">#&gt; 1         1 96</span></span>
-<span><span class="co">#&gt; 2         2 87</span></span>
-<span><span class="co">#&gt; 3         3 10</span></span></code></pre></div>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">## Run Multiclass Classification</span></span>
-<span><span class="va">rf.DHE_class</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tuneTrain.html">tuneTrain</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">DurumWheatDHEWC</span>,</span>
-<span>                              y <span class="op">=</span>  <span class="st">'DHE_class'</span>,</span>
-<span>                              method <span class="op">=</span> <span class="st">'rf'</span>,</span>
-<span>                              parallelComputing <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>                              summary <span class="op">=</span> <span class="va">multiClassSummary</span>,</span>
-<span>                              imbalanceMethod <span class="op">=</span><span class="st">"up"</span>, <span class="co"># Here we upsample the less represented class (3)</span></span>
-<span>                              repeats <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co"># List returned objects</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">rf.DHE_class</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  [1] "Tuning"             "Training"           "Training Data"     </span></span>
-<span><span class="co">#&gt;  [4] "Test Data"          "Predictions"        "VariableImportance"</span></span>
-<span><span class="co">#&gt;  [7] "ModelQuality"       "ProbabilitiesPlot"  "AUC_Values"        </span></span>
-<span><span class="co">#&gt; [10] "ROC_Plot"</span></span>
-<span><span class="va">rf.DHE_class</span><span class="op">$</span><span class="va">ModelQuality</span></span>
-<span><span class="co">#&gt; Confusion Matrix and Statistics</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;           Reference</span></span>
-<span><span class="co">#&gt; Prediction X1 X2 X3</span></span>
-<span><span class="co">#&gt;         X1 28  0  0</span></span>
-<span><span class="co">#&gt;         X2  0 26  1</span></span>
-<span><span class="co">#&gt;         X3  0  0  2</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Overall Statistics</span></span>
-<span><span class="co">#&gt;                                           </span></span>
-<span><span class="co">#&gt;                Accuracy : 0.9825          </span></span>
-<span><span class="co">#&gt;                  95% CI : (0.9061, 0.9996)</span></span>
-<span><span class="co">#&gt;     No Information Rate : 0.4912          </span></span>
-<span><span class="co">#&gt;     P-Value [Acc &gt; NIR] : &lt; 2.2e-16       </span></span>
-<span><span class="co">#&gt;                                           </span></span>
-<span><span class="co">#&gt;                   Kappa : 0.9676          </span></span>
-<span><span class="co">#&gt;                                           </span></span>
-<span><span class="co">#&gt;  Mcnemar's Test P-Value : NA              </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Statistics by Class:</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;                      Class: X1 Class: X2 Class: X3</span></span>
-<span><span class="co">#&gt; Sensitivity             1.0000    1.0000   0.66667</span></span>
-<span><span class="co">#&gt; Specificity             1.0000    0.9677   1.00000</span></span>
-<span><span class="co">#&gt; Pos Pred Value          1.0000    0.9630   1.00000</span></span>
-<span><span class="co">#&gt; Neg Pred Value          1.0000    1.0000   0.98182</span></span>
-<span><span class="co">#&gt; Prevalence              0.4912    0.4561   0.05263</span></span>
-<span><span class="co">#&gt; Detection Rate          0.4912    0.4561   0.03509</span></span>
-<span><span class="co">#&gt; Detection Prevalence    0.4912    0.4737   0.03509</span></span>
-<span><span class="co">#&gt; Balanced Accuracy       1.0000    0.9839   0.83333</span></span>
-<span><span class="va">rf.DHE_class</span><span class="op">$</span><span class="va">ProbabilitiesPlot</span></span></code></pre></div>
-<p><img src="ML_Workflows_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="672"></p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">rf.DHE_class</span><span class="op">$</span><span class="va">ROC_Plot</span></span></code></pre></div>
-<p><img src="ML_Workflows_files/figure-html/unnamed-chunk-16-2.png" class="r-plt" alt="" width="672"></p>
-</div>
-<div class="section level2">
-<h2 id="splitdata">splitData()<a class="anchor" aria-label="anchor" href="#splitdata"></a>
-</h2>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="co"># Subset septoriaDurumWC where column names having 3, ex tmin3, prec13</span></span>
-<span><span class="va">septoriaDurumWC_subset</span> <span class="op">&lt;-</span> <span class="fu">icardaFIGSr</span><span class="fu">::</span><span class="va"><a href="../reference/septoriaDurumWC.html">septoriaDurumWC</a></span><span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">ST_S</span>,<span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">contains</a></span><span class="op">(</span><span class="st">"3"</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># split data</span></span>
-<span><span class="va">septoriaDurumWC_subset_split</span> <span class="op">&lt;-</span> <span class="fu">icardaFIGSr</span><span class="fu">::</span><span class="fu"><a href="../reference/splitData.html">splitData</a></span><span class="op">(</span><span class="va">septoriaDurumWC</span>,</span>
-<span>                        seed <span class="op">=</span> <span class="fl">123</span>, y<span class="op">=</span><span class="st">"ST_S"</span>, p<span class="op">=</span><span class="fl">0.7</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Check results</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">septoriaDurumWC_subset_split</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "trainset" "testset"</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="getmetrics">getMetrics()<a class="anchor" aria-label="anchor" href="#getmetrics"></a>
-</h2>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="co"># Call the ST_S knn model fitted in tunTrain function section</span></span>
-<span></span>
-<span><span class="va">data.test</span> <span class="op">&lt;-</span> <span class="va">knn.ST_S</span><span class="op">$</span><span class="va">`Test Data`</span></span>
-<span></span>
-<span><span class="va">pred.ST_S</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">Tuning</span>, newdata <span class="op">=</span> <span class="va">data.test</span><span class="op">[</span> , <span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">metrics.knn.ST_S</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/getMetrics.html">getMetrics</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">data.test</span><span class="op">$</span><span class="va">ST_S</span>,</span>
-<span>                                       yhat <span class="op">=</span> <span class="va">pred.ST_S</span>, classtype <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">metrics.knn.ST_S</span></span>
-<span><span class="co">#&gt; $Metrics</span></span>
-<span><span class="co">#&gt;                            Metrics</span></span>
-<span><span class="co">#&gt; Accuracy                     0.712</span></span>
-<span><span class="co">#&gt; 95% CI              (0.579, 0.822)</span></span>
-<span><span class="co">#&gt; No Information Rate          0.525</span></span>
-<span><span class="co">#&gt; P-Value [Acc &gt; NIR]     0.00272201</span></span>
-<span><span class="co">#&gt; Kappa                        0.425</span></span>
-<span><span class="co">#&gt; Sensitivity                  0.677</span></span>
-<span><span class="co">#&gt; Specificity                  0.750</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $CM</span></span>
-<span><span class="co">#&gt;    R  S</span></span>
-<span><span class="co">#&gt; R 21  7</span></span>
-<span><span class="co">#&gt; S 10 21</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="getmetricspca">getMetricsPCA()<a class="anchor" aria-label="anchor" href="#getmetricspca"></a>
-</h2>
-<p>Please run below code chunk to test <code><a href="../reference/getMetricsPCA.html">getMetricsPCA()</a></code> on
-any model rutrned by <code><a href="../reference/tuneTrain.html">tuneTrain()</a></code>.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="co">## Run Binary classification of ST_S with balanced data using random forest</span></span>
-<span><span class="va">rf.ST_S</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tuneTrain.html">tuneTrain</a></span><span class="op">(</span></span>
-<span>                      data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">septoriaDurumWC</span><span class="op">)</span>,</span>
-<span>                      y <span class="op">=</span>  <span class="st">'ST_S'</span>,</span>
-<span>                      method <span class="op">=</span> <span class="st">'rf'</span>, <span class="co"># using rf algorithm</span></span>
-<span>                      summary <span class="op">=</span> <span class="va">multiClassSummary</span>, <span class="co"># Important for classification tasks  </span></span>
-<span>                      parallelComputing <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>                      repeats <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>                      process <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"center"</span>,<span class="st">"scale"</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># get test data from one of the model to be used for prediction</span></span>
-<span><span class="va">data.test</span> <span class="op">&lt;-</span> <span class="va">rf.ST_S</span><span class="op">$</span><span class="va">`Test Data`</span></span>
-<span></span>
-<span><span class="co"># Obtain predictions from previously run models : knn.ST_S and rf.ST_S</span></span>
-<span><span class="va">pred.knn.ST_S</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">Tuning</span>, newdata <span class="op">=</span> <span class="va">data.test</span><span class="op">[</span> , <span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">pred.rf.ST_S</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">rf.ST_S</span><span class="op">$</span><span class="va">Tuning</span>, newdata <span class="op">=</span> <span class="va">data.test</span><span class="op">[</span> , <span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Get metrics for your model using computed metrics.knn.ST_S</span></span>
-<span><span class="va">metrics.knn.ST_S</span> <span class="op">&lt;-</span> <span class="va">metrics.knn.ST_S</span></span>
-<span><span class="va">metrics.rf.ST_S</span> <span class="op">&lt;-</span> <span class="fu">icardaFIGSr</span><span class="fu">::</span><span class="fu"><a href="../reference/getMetrics.html">getMetrics</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">data.test</span><span class="op">$</span><span class="va">ST_S</span>,</span>
-<span>                         yhat <span class="op">=</span> <span class="va">pred.rf.ST_S</span>, classtype <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Indexing for 2-class models to remove extra column with</span></span>
-<span><span class="co"># names of performance measures</span></span>
-<span><span class="va">metrics.all</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">metrics.knn.ST_S</span>, <span class="va">metrics.rf.ST_S</span><span class="op">)</span></span>
-<span>  </span>
-<span><span class="co">## check data structure</span></span>
-<span><span class="va">metrics.all</span></span>
-<span><span class="co">#&gt;         metrics.knn.ST_S metrics.rf.ST_S</span></span>
-<span><span class="co">#&gt; Metrics data.frame,1     data.frame,1   </span></span>
-<span><span class="co">#&gt; CM      data.frame,2     data.frame,2</span></span></code></pre></div>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">metrics.all</span><span class="op">[</span><span class="fl">1</span>,<span class="fl">1</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt;                            Metrics</span></span>
-<span><span class="co">#&gt; Accuracy                     0.712</span></span>
-<span><span class="co">#&gt; 95% CI              (0.579, 0.822)</span></span>
-<span><span class="co">#&gt; No Information Rate          0.525</span></span>
-<span><span class="co">#&gt; P-Value [Acc &gt; NIR]     0.00272201</span></span>
-<span><span class="co">#&gt; Kappa                        0.425</span></span>
-<span><span class="co">#&gt; Sensitivity                  0.677</span></span>
-<span><span class="co">#&gt; Specificity                  0.750</span></span></code></pre></div>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">metrics.all</span><span class="op">[</span><span class="fl">2</span>,<span class="fl">1</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt;    R  S</span></span>
-<span><span class="co">#&gt; R 21  7</span></span>
-<span><span class="co">#&gt; S 10 21</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="makeprediction">makePrediction()<a class="anchor" aria-label="anchor" href="#makeprediction"></a>
-</h2>
-<p><code><a href="../reference/makePrediction.html">makePrediction()</a></code> returns predictions or classes
-probabilities and corresponding plots.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Make prediction for septoriaDurumWC using the previous tuning model knn.ST_S$Tuning</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"septoriaDurumWC"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">septoriaDurumWC</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">septoriaDurumWC</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">knn.pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/makePrediction.html">makePrediction</a></span><span class="op">(</span>newdata <span class="op">=</span> <span class="va">septoriaDurumWC</span>,</span>
-<span>                                      y<span class="op">=</span><span class="st">'ST_S'</span>,</span>
-<span>                                      model <span class="op">=</span> <span class="va">knn.ST_S</span><span class="op">$</span><span class="va">Tuning</span>,</span>
-<span>                                      positive <span class="op">=</span> <span class="st">"R"</span>,</span>
-<span>                                      auc <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">knn.pred</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "Predictions"            "ClassProbabilities"     "AUC"                   </span></span>
-<span><span class="co">#&gt; [4] "ROC_Curves"             "AUC_HandTill"           "ClassProbabilitiesPlot"</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

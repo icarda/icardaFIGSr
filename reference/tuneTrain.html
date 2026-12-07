@@ -116,7 +116,8 @@ Default: <code>c("center", "scale")</code>.</p></dd>
 
 
 <dt id="arg-positive">positive<a class="anchor" aria-label="anchor" href="#arg-positive"></a></dt>
-<dd><p>Character. The positive class for binary classification.
+<dd><p>Character. The positive class used for the ROC curve and AUC
+(One-vs-Rest for a multiclass target). For a binary target, defaults to the first class.
 Default: <code>NULL</code>.</p></dd>
 
 
@@ -137,12 +138,24 @@ so their resampling results can be compared directly. Default: 1234.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>#' @return A <code>list</code> containing:</p><ul><li><p><code>Tuning</code>: Initial model tuning results.</p></li>
-<li><p><code>Training</code>: Final model trained on optimized parameters.</p></li>
-<li><p><code>ModelQuality</code>: Confusion Matrix (Classification) or Residual Metrics (Regression).</p></li>
+    <p>A <code>list</code> containing:</p><ul><li><p><code>Tuning</code>: Model from the first, coarse search, over <code>length</code> candidate
+values of each tuning parameter.</p></li>
+<li><p><code>Training</code>: Final model. For KNN, RF, SVM (<code>svmLinear2</code>) and NNET, it is
+refined with a grid search centered on the best parameters of <code>Tuning</code>; for other
+methods, it is the same model as <code>Tuning</code>. All the test-set results below
+(<code>Predictions</code>, <code>ModelQuality</code>, ROC/AUC, ...) and <code>VariableImportance</code>
+come from this model, which is the one to pass to <code><a href="makePrediction.html">makePrediction</a></code>.</p></li>
+<li><p><code>ModelQuality</code>: Confusion Matrix on the test set, with <code>positive</code> as the positive class (Classification).</p></li>
+<li><p><code>QualityMetrics</code>: RMSE, R-squared and MAE on the test set (Regression).</p></li>
 <li><p><code>VariableImportance</code>: A plot of relative feature importance.</p></li>
 <li><p><code>Predictions</code>: Predicted values for the test set.</p></li>
-<li><p><code>ROC_Plot</code>: ROC plots (Classification).</p></li>
+<li><p><code>ClassProbabilitiesPlot</code>: Distribution of the predicted class probabilities
+on the test set (Classification), as in <code><a href="makePrediction.html">makePrediction</a></code>.</p></li>
+<li><p><code>AUC</code>, <code>ROC_Curves</code>: One-vs-Rest AUC values and ROC curves on the test set
+(Classification): for <code>positive</code> against all other classes when it is given, or the
+first class when the target is binary; otherwise one curve per class.</p></li>
+<li><p><code>AUC_HandTill</code>: Overall multiclass AUC of Hand &amp; Till (2001) on the test set,
+the mean of the pairwise class AUCs; equals the usual AUC for a binary target (Classification).</p></li>
 <li><p><code>Residuals vs. Predicted Plot</code>: Residual analysis (Regression).</p></li>
 <li><p><code>Predicted vs. Actual Plot</code>: Actual vs Predicted values (Regression).</p></li>
 <li><p><code>Training Data</code> / <code>Test Data</code>: The partitioned datasets.</p></li>
@@ -152,7 +165,9 @@ so their resampling results can be compared directly. Default: 1234.</p></dd>
     <p>The function automatically detects the task type:</p><ul><li><p>If <code>y</code> is a <strong>factor</strong>, classification is performed with class probability estimation.</p></li>
 <li><p>If <code>y</code> is <strong>numeric</strong>, regression is performed.</p></li>
 </ul><p>A two-stage tuning process is used for specific methods (KNN, RF, SVM, NNET) where
-an initial coarse search is followed by a refined grid search centered on the best initial parameters.
+an initial coarse search (returned as <code>Tuning</code>) is followed by a refined grid search
+centered on the best initial parameters (returned as <code>Training</code>). Both stages use the
+same training set and resampling folds.
 '</p>
     </div>
     <div class="section level2">
@@ -220,7 +235,7 @@ an initial coarse search is followed by a refined grid search centered on the be
 <span class="r-in"><span>                     process <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"scale"</span>, <span class="st">"center"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                     imbalanceMethod <span class="op">=</span> <span class="st">"up"</span>,</span></span>
 <span class="r-in"><span>                     number <span class="op">=</span> <span class="fl">5</span>, repeats <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Positive class not defined. Defaulting to the first alphabetical class: '1'.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Positive class not defined. Defaulting to the first class: '1'.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Refined Training with optimized grid...</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Regression of DHE</span></span></span>
