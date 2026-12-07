@@ -58,7 +58,7 @@ Models trained with the same \code{data}, \code{y}, \code{p}, \code{control},
 \code{number}, \code{repeats} and \code{seed} share the same split and folds,
 so their resampling results can be compared directly. Default: 1234.}
 
-\item{...Additional}{arguments passed to \code{\link[caret]{trainControl}} and \code{\link[caret]{train}}.}
+\item{...}{Additional arguments passed to \code{\link[caret]{trainControl}} and \code{\link[caret]{train}}.}
 }
 \value{
 #' @return A \code{list} containing:

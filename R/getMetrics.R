@@ -41,6 +41,7 @@
 #'  \code{\link[caret]{confusionMatrix}}
 #' @name getMetrics
 #' @importFrom caret confusionMatrix
+#' @importFrom stats xtabs
 #' @export
 
 getMetrics <- function(y, yhat, classtype) {
@@ -48,7 +49,7 @@ getMetrics <- function(y, yhat, classtype) {
   lifecycle::deprecate_warn("2.0.0", "getMetrics()", "tuneTrain()",
     details = paste("Performance measures are returned by `tuneTrain()` in `ModelQuality`;",
                     "use `modelingSummary()` to compare several models."))
-  cm = caret::confusionMatrix(xtabs(~ yhat + y))
+  cm = caret::confusionMatrix(stats::xtabs(~ yhat + y))
   accu = data.frame(measures = "Accuracy", values = format(data.frame(cm$overall)[1, ], digits = 3))
   lcl = format(data.frame(cm$overall)[3, ], digits = 3)
   ucl = format(data.frame(cm$overall)[4, ], digits = 3)
