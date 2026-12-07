@@ -4,40 +4,61 @@
 \alias{makePrediction}
 \title{Make Predictions}
 \usage{
-makePrediction(newdata, y, positive = NULL, model, scale = FALSE, auc = FALSE)
+makePrediction(
+  newdata,
+  y = NULL,
+  positive = NULL,
+  model,
+  scale = FALSE,
+  auc = FALSE
+)
 }
 \arguments{
-\item{newdata}{A data frame. The test dataset.}
+\item{newdata}{A data frame containing the predictors used to train the model,
+and optionally the observed values of the target variable.}
 
-\item{y}{The name of the target variable.}
+\item{y}{The name of the target variable. Optional: if \code{NULL} (default), not in
+\code{newdata}, or all \code{NA}, only predictions are returned.}
 
 \item{positive}{The positive class for the target variable if \code{y} is a factor,
 given as one of the original levels of \code{y} (e.g. \code{"R"}).
 When supplied with \code{auc = TRUE}, a single One-vs-Rest ROC curve is computed
 for this class against all other classes combined. Default: \code{NULL}.}
 
-\item{model}{A model object. The trained model returned by \code{caret::train}.}
+\item{model}{A model object. The trained model returned by \code{caret::train}, e.g. the
+\code{Training} element of the \code{\link[=tuneTrain]{tuneTrain()}} result.}
 
 \item{scale}{A logical value. If \code{TRUE}, scales the variable importance values to between 0-100.
 Default: \code{FALSE}.}
 
 \item{auc}{A logical value.
-If \code{TRUE}, calculates the area under the ROC curve (AUC) for classification models:
+If \code{TRUE} and the observed values of \code{y} are available, calculates the area under
+the ROC curve (AUC) for classification models:
 One-vs-Rest ROC curves for \code{positive} if it is given, otherwise for every class
 (for a binary target, a single curve for the first level of \code{y}),
 plus the overall multiclass AUC of Hand & Till (2001) (\code{AUC_HandTill}), which is
 not affected by class imbalance. Default: \code{FALSE}.}
 }
 \value{
-A list containing predictions, class probabilities, and corresponding plots.
+A list containing:
 \itemize{
-\item For classification models, class probabilities and ROC curves are included.
-\item For regression models, predictions and residuals vs. predicted plots are included.
+\item \code{Predictions}: the predicted values (regression) or classes (classification).
+\item For classification models: \code{ClassProbabilities} (a data frame with one column per
+class) and \code{ClassProbabilitiesPlot}; with \code{auc = TRUE} and observed values,
+also \code{AUC}, \code{ROC_Curves} and \code{AUC_HandTill}.
+\item For regression models with observed values: \code{ResidualsVsPredictedPlot}.
 }
 }
 \description{
-\code{makePrediction} makes predictions.
-It returns a list containing a data frame of predictions or class probabilities, and corresponding plots.
+\code{makePrediction} uses a trained model to make predictions on new data,
+and evaluates them when the observed values are available.
+\itemize{
+\item \strong{Prediction}: for new accessions without observed values of the target
+(\code{y} is \code{NULL}, not a column of \code{newdata}, or all \code{NA}), it returns the
+predictions and, for classification, the class probabilities.
+\item \strong{Evaluation}: when \code{newdata} contains the observed values of \code{y} (e.g. a test set),
+it also returns ROC curves and AUC (classification) or residuals (regression).
+}
 }
 \details{
 This function uses \code{caret}, \code{ggplot2}, and \code{plotROC} for calculations and plotting.
@@ -54,6 +75,14 @@ knn.pred <- makePrediction(newdata = knn.fit$`Test Data`, y = "ST_S",
                            positive = "R", model = knn.fit$Training, auc = TRUE)
 head(knn.pred$ClassProbabilities)
 knn.pred$AUC
+
+# Predict new accessions without septoria scores, and rank them by
+# their probability of being resistant
+new_accessions <- knn.fit$`Test Data`
+new_accessions$ST_S <- NULL
+new.pred <- makePrediction(newdata = new_accessions, model = knn.fit$Training)
+ranked <- cbind(new_accessions, new.pred$ClassProbabilities)
+head(ranked[order(ranked$R, decreasing = TRUE), c("R", "S")])
 }
 \seealso{
 \code{\link[caret]{predict.train}}

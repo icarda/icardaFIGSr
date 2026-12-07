@@ -1,25 +1,38 @@
 #' @title Make Predictions
-#' @description `makePrediction` makes predictions.
-#'  It returns a list containing a data frame of predictions or class probabilities, and corresponding plots.
-#' @param newdata A data frame. The test dataset.
-#' @param y The name of the target variable.
+#' @description `makePrediction` uses a trained model to make predictions on new data,
+#'  and evaluates them when the observed values are available.
+#'
+#'  - **Prediction**: for new accessions without observed values of the target
+#'    (`y` is `NULL`, not a column of `newdata`, or all `NA`), it returns the
+#'    predictions and, for classification, the class probabilities.
+#'  - **Evaluation**: when `newdata` contains the observed values of `y` (e.g. a test set),
+#'    it also returns ROC curves and AUC (classification) or residuals (regression).
+#' @param newdata A data frame containing the predictors used to train the model,
+#'  and optionally the observed values of the target variable.
+#' @param y The name of the target variable. Optional: if `NULL` (default), not in
+#'  `newdata`, or all `NA`, only predictions are returned.
 #' @param positive The positive class for the target variable if `y` is a factor,
 #'  given as one of the original levels of `y` (e.g. `"R"`).
 #'  When supplied with `auc = TRUE`, a single One-vs-Rest ROC curve is computed
 #'  for this class against all other classes combined. Default: `NULL`.
-#' @param model A model object. The trained model returned by `caret::train`.
+#' @param model A model object. The trained model returned by `caret::train`, e.g. the
+#'  `Training` element of the [tuneTrain()] result.
 #' @param scale A logical value. If `TRUE`, scales the variable importance values to between 0-100.
 #'  Default: `FALSE`.
 #' @param auc A logical value.
-#'  If `TRUE`, calculates the area under the ROC curve (AUC) for classification models:
+#'  If `TRUE` and the observed values of `y` are available, calculates the area under
+#'  the ROC curve (AUC) for classification models:
 #'  One-vs-Rest ROC curves for `positive` if it is given, otherwise for every class
 #'  (for a binary target, a single curve for the first level of `y`),
 #'  plus the overall multiclass AUC of Hand & Till (2001) (`AUC_HandTill`), which is
 #'  not affected by class imbalance. Default: `FALSE`.
-#' @return A list containing predictions, class probabilities, and corresponding plots.
+#' @return A list containing:
 #'
-#' - For classification models, class probabilities and ROC curves are included.
-#' - For regression models, predictions and residuals vs. predicted plots are included.
+#' - `Predictions`: the predicted values (regression) or classes (classification).
+#' - For classification models: `ClassProbabilities` (a data frame with one column per
+#'   class) and `ClassProbabilitiesPlot`; with `auc = TRUE` and observed values,
+#'   also `AUC`, `ROC_Curves` and `AUC_HandTill`.
+#' - For regression models with observed values: `ResidualsVsPredictedPlot`.
 #'
 #' @details This function uses `caret`, `ggplot2`, and `plotROC` for calculations and plotting.
 #'
@@ -36,6 +49,14 @@
 #'                            positive = "R", model = knn.fit$Training, auc = TRUE)
 #' head(knn.pred$ClassProbabilities)
 #' knn.pred$AUC
+#'
+#' # Predict new accessions without septoria scores, and rank them by
+#' # their probability of being resistant
+#' new_accessions <- knn.fit$`Test Data`
+#' new_accessions$ST_S <- NULL
+#' new.pred <- makePrediction(newdata = new_accessions, model = knn.fit$Training)
+#' ranked <- cbind(new_accessions, new.pred$ClassProbabilities)
+#' head(ranked[order(ranked$R, decreasing = TRUE), c("R", "S")])
 #' @seealso \code{\link[caret]{predict.train}}
 #' @name makePrediction
 #' @importFrom caret predict.train
@@ -45,35 +66,72 @@
 #' @importFrom plotROC geom_roc style_roc calc_auc
 #' @export
 
-makePrediction <- function(newdata, y, positive = NULL, model, scale = FALSE, auc = FALSE) {
-  
+makePrediction <- function(newdata, y = NULL, positive = NULL, model, scale = FALSE, auc = FALSE) {
+
   # Validate inputs
   if (missing(newdata) || !is.data.frame(newdata)) stop("'newdata' must be a data frame.")
-  if (missing(y) || !is.character(y)) stop("'y' must be a character string for target variable.")
-  if (missing(model)) stop("Please provide a trained model.")
-  if (!y %in% names(newdata)) stop("Target '", y, "' not found in newdata.")
-  
+  if (missing(model) || !inherits(model, "train")) {
+    stop("'model' must be a trained model returned by caret::train(), e.g. the 'Training' element of tuneTrain().")
+  }
+  if (!is.null(y) && (!is.character(y) || length(y) != 1)) {
+    stop("'y' must be a single character string naming the target variable, or NULL.")
+  }
+  newdata <- as.data.frame(newdata)
+
+  # All predictors used by the model must be present in newdata
+  predictors <- setdiff(colnames(model$trainingData), ".outcome")
+  missing_vars <- setdiff(predictors, names(newdata))
+  if (length(missing_vars) > 0) {
+    stop("Missing predictor(s) in newdata: ", paste(missing_vars, collapse = ", "))
+  }
+
+  is_class <- identical(model$modelType, "Classification")
+
+  # Evaluation mode if the observed values of y are available, prediction mode otherwise
+  evaluate <- !is.null(y) && y %in% names(newdata) && !all(is.na(newdata[[y]]))
+  if (!is.null(y) && !y %in% names(newdata)) {
+    message("Target '", y, "' not found in newdata: returning predictions only.")
+  }
+  if (evaluate) {
+    if (is_class && !is.factor(newdata[[y]])) stop("The model is a classification model: '", y, "' must be a factor.")
+    if (!is_class && !is.numeric(newdata[[y]])) stop("The model is a regression model: '", y, "' must be numeric.")
+  }
+
+  # --- PREDICTION MODE (new data without observed values) ---
+  if (!evaluate) {
+    if (auc) message("AUC and ROC curves need the observed values of 'y': skipped.")
+    preds <- stats::predict(model, newdata)
+    if (!is_class) return(list(Predictions = preds))
+
+    prob_mod <- as.data.frame(stats::predict(model, newdata, type = "prob"))
+    class_names <- colnames(prob_mod)
+    return(list(Predictions = preds,
+                ClassProbabilities = prob_mod,
+                ClassProbabilitiesPlot = .plot_probabilities(prob_mod, stats::setNames(class_names, class_names))))
+  }
+
   yvec <- newdata[[y]]
-  
+
   # --- CLASSIFICATION CASE ---
-  if (is.factor(yvec)) {
+  if (is_class) {
     # Harmonize levels (e.g., "1" -> "X1") to match how the model was trained
     orig_levels <- levels(yvec)
     valid_levels <- make.names(orig_levels)
     name_map <- setNames(orig_levels, valid_levels) # For mapping back in plots
-    
+
     newdata_clean <- newdata
     levels(newdata_clean[[y]]) <- valid_levels
     yvec_clean <- newdata_clean[[y]]
-    
+
     # Generate probabilities
     prob_mod <- as.data.frame(stats::predict(model, newdata_clean, type = "prob"))
     # Column names follow the levels the model was trained on (raw or make.names()-ed);
     # harmonize them so they always match valid_levels
     colnames(prob_mod) <- make.names(colnames(prob_mod))
-    
-    res <- list(ClassProbabilities = prob_mod)
-    
+
+    res <- list(Predictions = stats::predict(model, newdata_clean),
+                ClassProbabilities = prob_mod)
+
     # ROC and AUC Calculation
     if (auc) {
       # Classes to evaluate: the positive class only, or every class
@@ -116,37 +174,37 @@ makePrediction <- function(newdata, y, positive = NULL, model, scale = FALSE, au
     }
     
     # Probability Distribution Plot
-    prob_df <- utils::stack(prob_mod)
-    colnames(prob_df) <- c("Probability", "Class")
-    prob_df$Class <- factor(prob_df$Class, levels = names(name_map), labels = name_map)
-    
-    res$ClassProbabilitiesPlot <- ggplot2::ggplot(prob_df, ggplot2::aes(x = Probability, fill = Class, color = Class)) +
-      ggplot2::geom_histogram(alpha = 0.4, position = "identity", binwidth = 0.05) +
-      ggplot2::theme_bw() +
-      ggplot2::scale_fill_brewer(palette = "Dark2") +
-      ggplot2::scale_colour_brewer(palette = "Dark2") +
-      ggplot2::labs(title = "Probability Distribution", y = "Count")
-    
+    res$ClassProbabilitiesPlot <- .plot_probabilities(prob_mod, name_map)
+
     return(res)
   }
-  
+
   # --- REGRESSION CASE ---
-  else if (is.numeric(yvec)) {
-    preds <- stats::predict(model, newdata)
-    res_df <- data.frame(Actual = yvec, Predicted = preds, Residuals = yvec - preds)
-    
-    p <- ggplot2::ggplot(res_df, ggplot2::aes(x = Predicted, y = Residuals)) +
-      ggplot2::geom_point(alpha = 0.5, color = "steelblue") +
-      ggplot2::geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
-      ggplot2::theme_minimal() +
-      ggplot2::labs(title = "Residuals vs Predicted")
-    
-    return(list(Predictions = preds, ResidualsVsPredictedPlot = p))
-  }
-  
-  else {
-    stop("Unsupported response type. 'y' must be numeric or factor.")
-  }
+  preds <- stats::predict(model, newdata)
+  res_df <- data.frame(Actual = yvec, Predicted = preds, Residuals = yvec - preds)
+
+  p <- ggplot2::ggplot(res_df, ggplot2::aes(x = Predicted, y = Residuals)) +
+    ggplot2::geom_point(alpha = 0.5, color = "steelblue") +
+    ggplot2::geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+    ggplot2::theme_minimal() +
+    ggplot2::labs(title = "Residuals vs Predicted")
+
+  list(Predictions = preds, ResidualsVsPredictedPlot = p)
+}
+
+# Internal helper: histogram of predicted class probabilities.
+# name_map: display names, named by probability column names.
+.plot_probabilities <- function(prob_mod, name_map) {
+  prob_df <- utils::stack(prob_mod)
+  colnames(prob_df) <- c("Probability", "Class")
+  prob_df$Class <- factor(prob_df$Class, levels = names(name_map), labels = name_map)
+
+  ggplot2::ggplot(prob_df, ggplot2::aes(x = Probability, fill = Class, color = Class)) +
+    ggplot2::geom_histogram(alpha = 0.4, position = "identity", binwidth = 0.05) +
+    ggplot2::theme_bw() +
+    ggplot2::scale_fill_brewer(palette = "Dark2") +
+    ggplot2::scale_colour_brewer(palette = "Dark2") +
+    ggplot2::labs(title = "Probability Distribution", y = "Count")
 }
 
 
