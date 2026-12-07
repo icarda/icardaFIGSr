@@ -72,7 +72,7 @@ getOnset <- function(sites, crop, var, cv = FALSE) {
   }
   
   message("Data loading started ....")
-  load(url("https://grs.icarda.org/FIGS/IcardaFigsData.RData"))
+  load(url("https://grs.icarda.org/files/onset.RData"))
   message("Loading completed!")
   
   if (crop == 'ICDW'){
