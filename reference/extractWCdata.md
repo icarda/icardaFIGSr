@@ -77,6 +77,6 @@ my_sites <- data.frame(
 # Extract bioclimatic variables (10 minutes resolution: smallest download)
 clim_data <- extractWCdata(my_sites, long = "lon", lat = "lat", var = "bio",
                            res = 10, path = tempdir())
-#> Cached as: /tmp/RtmpPYqBeV/climate/wc2.1_10m//wc2.1_10m_bio.zip
+#> Cached as: /tmp/RtmpbknMVQ/climate/wc2.1_10m//wc2.1_10m_bio.zip
 # }
 ```

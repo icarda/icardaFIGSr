@@ -562,6 +562,6 @@ knn.pred <- makePrediction(newdata = septoriaDurumWC,
                                       auc = TRUE)
 
 names(knn.pred)
-#> [1] "ClassProbabilities"     "AUC"                    "ROC_Curves"            
-#> [4] "AUC_HandTill"           "ClassProbabilitiesPlot"
+#> [1] "Predictions"            "ClassProbabilities"     "AUC"                   
+#> [4] "ROC_Curves"             "AUC_HandTill"           "ClassProbabilitiesPlot"
 ```

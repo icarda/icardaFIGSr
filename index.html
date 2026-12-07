@@ -109,19 +109,29 @@
 <h4 id="id_1-load-a-built-in-dataset">1. Load a Built-in Dataset<a class="anchor" aria-label="anchor" href="#id_1-load-a-built-in-dataset"></a>
 </h4>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"DurumWheatDHEWC"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">DurumWheatDHEWC</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="co"># Durum wheat accessions with septoria scores (ST_S: R = resistant, S = susceptible)</span></span>
+<span><span class="co"># and climatic variables</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"septoriaDurumWC"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">septoriaDurumWC</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level4">
-<h4 id="id_2-model-training-and-variable-importance">2. Model Training and Variable Importance<a class="anchor" aria-label="anchor" href="#id_2-model-training-and-variable-importance"></a>
+<h4 id="id_2-model-training-and-prediction">2. Model Training and Prediction<a class="anchor" aria-label="anchor" href="#id_2-model-training-and-prediction"></a>
 </h4>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Train a regression model on the loaded dataset</span></span>
-<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/tuneTrain.html">tuneTrain</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">DurumWheatDHEWC</span>, y <span class="op">=</span> <span class="st">'DHE'</span>, method <span class="op">=</span> <span class="st">'rf'</span>, summary <span class="op">=</span> <span class="va">defaultSummary</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="co"># Train and tune a classification model on the loaded dataset</span></span>
+<span><span class="va">knn.fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/tuneTrain.html">tuneTrain</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">septoriaDurumWC</span>, y <span class="op">=</span> <span class="st">"ST_S"</span>, method <span class="op">=</span> <span class="st">"knn"</span>,</span>
+<span>                     positive <span class="op">=</span> <span class="st">"R"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Make predictions</span></span>
-<span><span class="va">var_imp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/varimpPred.html">varimpPred</a></span><span class="op">(</span>newdata <span class="op">=</span> <span class="va">model</span><span class="op">$</span><span class="va">`Test Data`</span>, y <span class="op">=</span> <span class="st">'DHE'</span>, model <span class="op">=</span> <span class="va">model</span><span class="op">$</span><span class="va">Training</span><span class="op">)</span></span>
-<span><span class="va">var_imp</span><span class="op">$</span><span class="va">VariableImportancePlot</span></span></code></pre></div>
+<span><span class="co"># Variable importance of the trained model</span></span>
+<span><span class="va">knn.fit</span><span class="op">$</span><span class="va">VariableImportance</span></span>
+<span></span>
+<span><span class="co"># Predict new accessions without septoria scores, and rank them by</span></span>
+<span><span class="co"># their probability of being resistant</span></span>
+<span><span class="va">new_accessions</span> <span class="op">&lt;-</span> <span class="va">knn.fit</span><span class="op">$</span><span class="va">`Test Data`</span></span>
+<span><span class="va">new_accessions</span><span class="op">$</span><span class="va">ST_S</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
+<span><span class="va">new.pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/makePrediction.html">makePrediction</a></span><span class="op">(</span>newdata <span class="op">=</span> <span class="va">new_accessions</span>, model <span class="op">=</span> <span class="va">knn.fit</span><span class="op">$</span><span class="va">Training</span><span class="op">)</span></span>
+<span><span class="va">ranked</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">new_accessions</span>, <span class="va">new.pred</span><span class="op">$</span><span class="va">ClassProbabilities</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ranked</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">ranked</span><span class="op">$</span><span class="va">R</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R"</span>, <span class="st">"S"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="id_3-extract-onset-data">3. Extract Onset Data<a class="anchor" aria-label="anchor" href="#id_3-extract-onset-data"></a>
@@ -155,10 +165,10 @@
 <a href="articles/CropData.html">Accessing Crop-Related Data</a>: <code><a href="articles/CropData.html">vignette("CropData")</a></code>
 </li>
 <li>
-<a href="articles/ML_Workflows.html">Predictive Modeling using tuneTrain()</a>: <code>vignette(ML_Workflows)</code>
+<a href="articles/ML_Workflows.html">Predictive Modeling using tuneTrain()</a>: <code><a href="articles/ML_Workflows.html">vignette("ML_Workflows")</a></code>
 </li>
 <li>
-<a href="articles/Sites_climate.html">Extracting Sites Climate Data</a>: <code>vignette(Sites_climate)</code>
+<a href="articles/Sites_climate.html">Extracting Sites Climate Data</a>: <code><a href="articles/Sites_climate.html">vignette("Sites_climate")</a></code>
 </li>
 </ol>
 <p>To view vignettes locally:</p>

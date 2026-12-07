@@ -55,19 +55,29 @@ library(icardaFIGSr)
 #### 1. Load a Built-in Dataset
 
 ``` r
-data("DurumWheatDHEWC")
-head(DurumWheatDHEWC)
+# Durum wheat accessions with septoria scores (ST_S: R = resistant, S = susceptible)
+# and climatic variables
+data("septoriaDurumWC")
+head(septoriaDurumWC)
 ```
 
-#### 2. Model Training and Variable Importance
+#### 2. Model Training and Prediction
 
 ``` r
-# Train a regression model on the loaded dataset
-model <- tuneTrain(data = DurumWheatDHEWC, y = 'DHE', method = 'rf', summary = defaultSummary)
+# Train and tune a classification model on the loaded dataset
+knn.fit <- tuneTrain(data = septoriaDurumWC, y = "ST_S", method = "knn",
+                     positive = "R")
 
-# Make predictions
-var_imp <- varimpPred(newdata = model$`Test Data`, y = 'DHE', model = model$Training)
-var_imp$VariableImportancePlot
+# Variable importance of the trained model
+knn.fit$VariableImportance
+
+# Predict new accessions without septoria scores, and rank them by
+# their probability of being resistant
+new_accessions <- knn.fit$`Test Data`
+new_accessions$ST_S <- NULL
+new.pred <- makePrediction(newdata = new_accessions, model = knn.fit$Training)
+ranked <- cbind(new_accessions, new.pred$ClassProbabilities)
+head(ranked[order(ranked$R, decreasing = TRUE), c("R", "S")])
 ```
 
 #### 3. Extract Onset Data
@@ -100,10 +110,10 @@ More details and examples are available as vignettes:
     [`vignette("CropData")`](https://icarda.github.io/icardaFIGSr/articles/CropData.md)
 2.  [Predictive Modeling using
     tuneTrain()](https://icarda.github.io/icardaFIGSr/articles/ML_Workflows.md):
-    `vignette(ML_Workflows)`
+    [`vignette("ML_Workflows")`](https://icarda.github.io/icardaFIGSr/articles/ML_Workflows.md)
 3.  [Extracting Sites Climate
     Data](https://icarda.github.io/icardaFIGSr/articles/Sites_climate.md):
-    `vignette(Sites_climate)`
+    [`vignette("Sites_climate")`](https://icarda.github.io/icardaFIGSr/articles/Sites_climate.md)
 
 To view vignettes locally:
 

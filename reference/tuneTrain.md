@@ -95,9 +95,9 @@ tuneTrain(
   `number`, `repeats` and `seed` share the same split and folds, so
   their resampling results can be compared directly. Default: 1234.
 
-- ...Additional:
+- ...:
 
-  arguments passed to
+  Additional arguments passed to
   [`trainControl`](https://rdrr.io/pkg/caret/man/trainControl.html) and
   [`train`](https://rdrr.io/pkg/caret/man/train.html).
 
