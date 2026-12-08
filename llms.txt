@@ -142,9 +142,9 @@ browseVignettes("icardaFIGSr")
 
 This package was developed with contributions from:
 
-> - **Zakaria Kehel** (*Maintainer and Author*)
+> - **Khadija Aouzal** (*Maintainer and Author*)
+> - **Zakaria Kehel** (*Author*)
 > - **Chafik Analy** (*Author*)
-> - **Khadija Aouzal** (*Author*)
 > - **Khadija Aziz** (*Author*)
 > - **Bancy Ngatia** (*Author*)
 > - **Zainab Azough**, **Amal Ibnelhobyb**, **Fawzy Nawar**, **Tamara

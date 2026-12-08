@@ -47,7 +47,9 @@ extractWCdata(sites, long, lat, var, res = 2.5, path = NULL)
 ## Value
 
 A `data.frame` merging the original `sites` data with the extracted
-climatic variables.
+climatic variables. If the WorldClim server cannot be reached, `NULL` is
+returned (invisibly) with a message; if only some variables could be
+downloaded, the others are left out with a warning.
 
 ## Details
 
@@ -78,5 +80,9 @@ my_sites <- data.frame(
 clim_data <- extractWCdata(my_sites, long = "lon", lat = "lat", var = "bio",
                            res = 10, path = tempdir())
 #> The geodata server seems to be temporary out of service. Please try again later. 
+#> WorldClim data could not be downloaded (the server may be unavailable or there is no internet connection). Please try again later. Returning NULL.
+
+# NULL if the WorldClim server is unavailable
+if (!is.null(clim_data)) head(clim_data)
 # }
 ```
