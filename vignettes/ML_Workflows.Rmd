@@ -63,13 +63,14 @@ table(septoriaDurumWC$ST_S)
 
 ### 2.1 Train and tune a model: `tuneTrain()`
 
-`y` is a factor, so `tuneTrain()` performs a classification. `positive = "R"` sets the class of interest, used for the confusion matrix and the ROC curve.
+`y` is a factor, so `tuneTrain()` performs a classification. `positive = "R"` sets the class of interest, used for the confusion matrix and the ROC curve. `metric = "AUC"` chooses the hyperparameters that best rank the accessions by their probability of being resistant, which is how the model is used in FIGS; the default, `"Accuracy"`, only checks whether the predicted class is right.
 
 ```{r}
 knn.ST_S <- tuneTrain(data = septoriaDurumWC,
                       y = "ST_S",
                       method = "knn",
                       positive = "R",
+                      metric = "AUC",
                       number = 5, repeats = 2, length = 5)
 ```
 
@@ -99,7 +100,7 @@ knn.ST_S$Training$bestTune
 
 ### 2.2 Compare methods: `modelingSummary()`
 
-`modelingSummary()` trains several methods with `tuneTrain()` and ranks them on the cross-validation results. All models share the same training/test split and the same cross-validation folds, so they are compared fold by fold. With the same settings and seed, its KNN model is the same as `knn.ST_S`.
+`modelingSummary()` trains several methods with `tuneTrain()` and ranks them on the cross-validation results of `metric`, which is also used to tune each model. All models share the same training/test split and the same cross-validation folds, so they are compared fold by fold. With the same settings and seed, its KNN model is the same as `knn.ST_S`.
 
 ```{r}
 models.ST_S <- modelingSummary(data = septoriaDurumWC,
@@ -188,13 +189,14 @@ dhe_class$DHE <- NULL
 table(dhe_class$DHE_class)
 ```
 
-The late class is rare: `imbalanceMethod = "up"` upsamples it in the training folds, so the model does not ignore it.
+The late class is rare: `imbalanceMethod = "up"` upsamples it in the training folds, so the model does not ignore it, and `metric = "BalancedAccuracy"` tunes the model on the mean balanced accuracy across classes, which, unlike accuracy, is not dominated by the frequent classes.
 
 ```{r}
 rf.DHE_class <- tuneTrain(data = dhe_class,
                           y = "DHE_class",
                           method = "rf",
                           imbalanceMethod = "up",
+                          metric = "BalancedAccuracy",
                           number = 5, repeats = 2, length = 5)
 rf.DHE_class$ModelQuality$table
 rf.DHE_class$ModelQuality$byClass[, "Balanced Accuracy"]
@@ -254,5 +256,6 @@ head(makePrediction(newdata = new_dhe, model = best.DHE$Training)$Predictions)
 ## 4. Practical tips
 
 * **Speed vs stability**: `number`, `repeats` and `length` control the number of models fitted. Small values are fine to explore; the defaults give more stable estimates. `parallelComputing = TRUE` uses several cores.
+* **Metric**: `metric` sets the criterion used to tune (and, in `modelingSummary()`, to rank) the models. `"AUC"` suits ranking accessions by probability; `"BalancedAccuracy"` or `"Kappa"` suit imbalanced classes; `"RMSE"`, `"MAE"` or `"Rsquared"` are used for regression.
 * **Methods**: any `caret` method can be used (`names(caret::getModelInfo())`); `modelingSummary()` skips the methods whose packages are not installed, with a warning.
 * **Reproducibility**: the `seed` argument (default `1234`) fixes the split and the folds. Models trained with the same data, settings and seed can be compared directly.

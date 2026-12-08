@@ -22,6 +22,17 @@
 #'  (One-vs-Rest for a multiclass target). For a binary target, defaults to the first class.
 #'  Default: \code{NULL}.
 #' @param imbalanceMethod `r lifecycle::badge("experimental")` Character. Subsampling method ("up" or "down"). Default: \code{NULL}.
+#' @param metric Character. The cross-validation metric used to choose the tuning
+#'  parameters, in both the coarse and the refined search.
+#'  For classification: \code{"Accuracy"}, \code{"Kappa"}, \code{"BalancedAccuracy"} or
+#'  \code{"AUC"}; for regression: \code{"RMSE"}, \code{"Rsquared"} or \code{"MAE"}.
+#'  Other metrics computed by \code{summary} can be given with their \code{caret} name
+#'  (e.g. \code{"logLoss"}, \code{"prAUC"}). \code{RMSE}, \code{MAE} and \code{logLoss}
+#'  are minimized, all others maximized.
+#'  Default: \code{NULL}, i.e. \code{"Accuracy"} for classification and \code{"RMSE"} for
+#'  regression (the \code{caret} defaults). \code{"AUC"} is recommended when the predicted
+#'  probabilities are used to rank accessions, and \code{"BalancedAccuracy"} or
+#'  \code{"Kappa"} when the classes are imbalanced. See 'Details'.
 #' @param seed Integer. Random seed used for the train/test split and the resampling folds.
 #'  Models trained with the same \code{data}, \code{y}, \code{p}, \code{control},
 #'  \code{number}, \code{repeats} and \code{seed} share the same split and folds,
@@ -63,7 +74,14 @@
 #' an initial coarse search (returned as \code{Tuning}) is followed by a refined grid search
 #' centered on the best initial parameters (returned as \code{Training}). Both stages use the
 #' same training set and resampling folds.
-#''
+#'
+#' The tuning parameters are chosen on \code{metric}. Accuracy, the default for classification,
+#' only checks whether the predicted class is right at a probability threshold of 0.5: it can be
+#' misleading with imbalanced classes, and ignores how well the predicted probabilities rank
+#' the observations. For classification, \code{metric} must be computed by \code{summary}:
+#' \code{"AUC"} and \code{"BalancedAccuracy"} need \code{caret::multiClassSummary} (the default)
+#' or \code{caret::twoClassSummary}.
+#'
 #' @author Chafik Analy, Khadija Aziz, Zakaria Kehel, Bancy Ngatia, Khadija Aouzal
 #' @examples
 #' # Loading test datasets
@@ -125,6 +143,7 @@ tuneTrain <- function(data, y, p = 0.7,
                       summary = multiClassSummary,
                       positive = NULL,
                       imbalanceMethod = NULL,
+                      metric = NULL,
                       seed = 1234, ...) {
   
   # Validate inputs
@@ -170,6 +189,9 @@ tuneTrain <- function(data, y, p = 0.7,
       }, add = TRUE)
   }
   
+  # Metric used to choose the tuning parameters, under its caret name
+  caret_metric <- .caret_metric(metric, is.factor(data[[y]]), nlevels(data[[y]]) == 2)
+
   # Set a seed for reproducibility
   set.seed(seed)
   
@@ -208,15 +230,24 @@ tuneTrain <- function(data, y, p = 0.7,
   
   # Coarse tuning
   tune.mod = caret::train(trainx, trainy, method = method,
-                          tuneLength = length, preProcess = process, trControl = ctrl, ...)
-  
+                          tuneLength = length, preProcess = process, trControl = ctrl,
+                          metric = caret_metric, ...)
+  # caret falls back to another metric (with a warning) when the requested one is not
+  # computed by the summary function: stop instead, so tuning follows 'metric'
+  if (!identical(tune.mod$metric, caret_metric)) {
+    stop("Metric '", caret_metric, "' is not computed by the 'summary' function. ",
+         "Use another 'metric', or a 'summary' function that computes it ",
+         "(e.g. caret::multiClassSummary for classification).")
+  }
+
   # Refined tuning
   grid <- .generate_refined_grid(method, tune.mod, trainx)
   if (!is.null(grid)) {
     message("Refined Training with optimized grid...")
     train.mod <- caret::train(trainx, trainy, method = method, 
                               tuneGrid = grid, tuneLength = length,
-                              preProcess = process, trControl = ctrl, ...)
+                              preProcess = process, trControl = ctrl,
+                              metric = caret_metric, ...)
   } else {
     train.mod <- tune.mod
   }
@@ -234,6 +265,27 @@ tuneTrain <- function(data, y, p = 0.7,
   return(.evaluate_model(train.mod, tune.mod, testx, testy, data.train,
                          data.test, positive, name_map))
   
+}
+
+# Internal helper shared by tuneTrain() and modelingSummary(): name of a metric in
+# caret's resampling results. NULL gives caret's default (Accuracy or RMSE).
+# Metric names that are not listed are passed to caret as they are.
+.caret_metric <- function(metric, is_class, binary) {
+  if (is.null(metric)) return(if (is_class) "Accuracy" else "RMSE")
+  if (!is.character(metric) || base::length(metric) != 1) {
+    stop("'metric' must be a single character string.")
+  }
+  if (identical(metric, "BalancedAccuracy")) {
+    if (!is_class) stop("'BalancedAccuracy' is a classification metric.")
+    return(if (binary) "Balanced_Accuracy" else "Mean_Balanced_Accuracy")
+  }
+  if (is_class && metric %in% c("RMSE", "Rsquared", "MAE")) {
+    stop("'", metric, "' is a regression metric; 'y' is a factor (classification).")
+  }
+  if (!is_class && metric %in% c("Accuracy", "Kappa", "AUC")) {
+    stop("'", metric, "' is a classification metric; 'y' is numeric (regression).")
+  }
+  metric
 }
 
 # Internal helper for creating resampling folds (training row indices per resample).

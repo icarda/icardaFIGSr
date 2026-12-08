@@ -11,8 +11,8 @@
 #'  See `names(caret::getModelInfo())` for all options. Methods whose packages are
 #'  not installed, or that fail to train, are skipped with a warning.
 #'  Default: `c("knn", "svmLinear2", "rf")`.
-#' @param metric Character. The metric used to rank the models, averaged across the
-#'  cross-validation folds.
+#' @param metric Character. The metric used both to tune each model (see [tuneTrain()])
+#'  and to rank the models, averaged across the cross-validation folds.
 #'  For classification: `"Accuracy"` (default), `"Kappa"`, `"BalancedAccuracy"` or `"AUC"`.
 #'  For regression: `"RMSE"` (default), `"Rsquared"` or `"MAE"`.
 #'  `RMSE` and `MAE` are ranked from lowest to highest, all others from highest to lowest.
@@ -185,7 +185,7 @@ modelingSummary <- function(data, y,
                 parallelComputing = parallelComputing, length = length,
                 control = control, number = number, repeats = repeats,
                 process = process, summary = summary, positive = positive,
-                seed = seed, ...),
+                metric = metric, seed = seed, ...),
       error = function(e) {
         warning("Method '", m, "' failed and was skipped: ", conditionMessage(e), call. = FALSE)
         NULL
@@ -243,9 +243,7 @@ modelingSummary <- function(data, y,
 
   # ---- Rank models on cross-validation (validation folds) ----
   # Name of the ranking metric in caret's resampling results
-  cv_col <- switch(metric,
-                   BalancedAccuracy = if (binary) "Balanced_Accuracy" else "Mean_Balanced_Accuracy",
-                   metric)
+  cv_col <- .caret_metric(metric, is_class, binary)
   cv_values <- lapply(fits, function(f) f$Training$resample[[cv_col]])
   if (all(vapply(cv_values, is.null, logical(1)))) {
     stop("Metric '", metric, "' is not computed during resampling by the 'summary' function. ",

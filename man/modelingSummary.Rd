@@ -34,8 +34,8 @@ See \code{names(caret::getModelInfo())} for all options. Methods whose packages 
 not installed, or that fail to train, are skipped with a warning.
 Default: \code{c("knn", "svmLinear2", "rf")}.}
 
-\item{metric}{Character. The metric used to rank the models, averaged across the
-cross-validation folds.
+\item{metric}{Character. The metric used both to tune each model (see \code{\link[=tuneTrain]{tuneTrain()}})
+and to rank the models, averaged across the cross-validation folds.
 For classification: \code{"Accuracy"} (default), \code{"Kappa"}, \code{"BalancedAccuracy"} or \code{"AUC"}.
 For regression: \code{"RMSE"} (default), \code{"Rsquared"} or \code{"MAE"}.
 \code{RMSE} and \code{MAE} are ranked from lowest to highest, all others from highest to lowest.}

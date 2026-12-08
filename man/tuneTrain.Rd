@@ -18,6 +18,7 @@ tuneTrain(
   summary = multiClassSummary,
   positive = NULL,
   imbalanceMethod = NULL,
+  metric = NULL,
   seed = 1234,
   ...
 )
@@ -53,6 +54,18 @@ Default: \code{c("center", "scale")}.}
 Default: \code{NULL}.}
 
 \item{imbalanceMethod}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} Character. Subsampling method ("up" or "down"). Default: \code{NULL}.}
+
+\item{metric}{Character. The cross-validation metric used to choose the tuning
+parameters, in both the coarse and the refined search.
+For classification: \code{"Accuracy"}, \code{"Kappa"}, \code{"BalancedAccuracy"} or
+\code{"AUC"}; for regression: \code{"RMSE"}, \code{"Rsquared"} or \code{"MAE"}.
+Other metrics computed by \code{summary} can be given with their \code{caret} name
+(e.g. \code{"logLoss"}, \code{"prAUC"}). \code{RMSE}, \code{MAE} and \code{logLoss}
+are minimized, all others maximized.
+Default: \code{NULL}, i.e. \code{"Accuracy"} for classification and \code{"RMSE"} for
+regression (the \code{caret} defaults). \code{"AUC"} is recommended when the predicted
+probabilities are used to rank accessions, and \code{"BalancedAccuracy"} or
+\code{"Kappa"} when the classes are imbalanced. See 'Details'.}
 
 \item{seed}{Integer. Random seed used for the train/test split and the resampling folds.
 Models trained with the same \code{data}, \code{y}, \code{p}, \code{control},
@@ -102,7 +115,13 @@ A two-stage tuning process is used for specific methods (KNN, RF, SVM, NNET) whe
 an initial coarse search (returned as \code{Tuning}) is followed by a refined grid search
 centered on the best initial parameters (returned as \code{Training}). Both stages use the
 same training set and resampling folds.
-'
+
+The tuning parameters are chosen on \code{metric}. Accuracy, the default for classification,
+only checks whether the predicted class is right at a probability threshold of 0.5: it can be
+misleading with imbalanced classes, and ignores how well the predicted probabilities rank
+the observations. For classification, \code{metric} must be computed by \code{summary}:
+\code{"AUC"} and \code{"BalancedAccuracy"} need \code{caret::multiClassSummary} (the default)
+or \code{caret::twoClassSummary}.
 }
 \examples{
 # Loading test datasets
