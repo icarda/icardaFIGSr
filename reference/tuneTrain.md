@@ -21,6 +21,7 @@ tuneTrain(
   summary = multiClassSummary,
   positive = NULL,
   imbalanceMethod = NULL,
+  metric = NULL,
   seed = 1234,
   ...
 )
@@ -88,6 +89,20 @@ tuneTrain(
 
   **\[experimental\]** Character. Subsampling method ("up" or "down").
   Default: `NULL`.
+
+- metric:
+
+  Character. The cross-validation metric used to choose the tuning
+  parameters, in both the coarse and the refined search. For
+  classification: `"Accuracy"`, `"Kappa"`, `"BalancedAccuracy"` or
+  `"AUC"`; for regression: `"RMSE"`, `"Rsquared"` or `"MAE"`. Other
+  metrics computed by `summary` can be given with their `caret` name
+  (e.g. `"logLoss"`, `"prAUC"`). `RMSE`, `MAE` and `logLoss` are
+  minimized, all others maximized. Default: `NULL`, i.e. `"Accuracy"`
+  for classification and `"RMSE"` for regression (the `caret` defaults).
+  `"AUC"` is recommended when the predicted probabilities are used to
+  rank accessions, and `"BalancedAccuracy"` or `"Kappa"` when the
+  classes are imbalanced. See 'Details'.
 
 - seed:
 
@@ -159,7 +174,17 @@ A two-stage tuning process is used for specific methods (KNN, RF, SVM,
 NNET) where an initial coarse search (returned as `Tuning`) is followed
 by a refined grid search centered on the best initial parameters
 (returned as `Training`). Both stages use the same training set and
-resampling folds. '
+resampling folds.
+
+The tuning parameters are chosen on `metric`. Accuracy, the default for
+classification, only checks whether the predicted class is right at a
+probability threshold of 0.5: it can be misleading with imbalanced
+classes, and ignores how well the predicted probabilities rank the
+observations. For classification, `metric` must be computed by
+`summary`: `"AUC"` and `"BalancedAccuracy"` need
+[`caret::multiClassSummary`](https://rdrr.io/pkg/caret/man/postResample.html)
+(the default) or
+[`caret::twoClassSummary`](https://rdrr.io/pkg/caret/man/postResample.html).
 
 ## See also
 

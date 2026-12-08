@@ -92,8 +92,8 @@ Default: <code>c("knn", "svmLinear2", "rf")</code>.</p></dd>
 
 
 <dt id="arg-metric">metric<a class="anchor" aria-label="anchor" href="#arg-metric"></a></dt>
-<dd><p>Character. The metric used to rank the models, averaged across the
-cross-validation folds.
+<dd><p>Character. The metric used both to tune each model (see <code><a href="tuneTrain.html">tuneTrain()</a></code>)
+and to rank the models, averaged across the cross-validation folds.
 For classification: <code>"Accuracy"</code> (default), <code>"Kappa"</code>, <code>"BalancedAccuracy"</code> or <code>"AUC"</code>.
 For regression: <code>"RMSE"</code> (default), <code>"Rsquared"</code> or <code>"MAE"</code>.
 <code>RMSE</code> and <code>MAE</code> are ranked from lowest to highest, all others from highest to lowest.</p></dd>
@@ -211,13 +211,13 @@ and <code>BalancedAccuracy</code> is the mean balanced accuracy across classes.<
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Refined Training with optimized grid...</span>
 <span class="r-in"><span><span class="va">models</span><span class="op">$</span><span class="va">Ranking</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Rank     Method CV_Mean  CV_SD Test_Accuracy Test_Kappa Test_BalancedAccuracy</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    1        knn  0.6176 0.0763        0.6441     0.2875                 0.644</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    2 svmLinear2  0.4873 0.1553        0.7119     0.4232                 0.712</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    1 svmLinear2  0.6279 0.0895        0.6780     0.3576                0.6797</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    2        knn  0.6176 0.0763        0.6441     0.2875                0.6440</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Test_AUC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   0.6659</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   0.6982</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   0.7028</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   0.6659</span>
 <span class="r-in"><span><span class="va">models</span><span class="op">$</span><span class="va">BestMethod</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "knn"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "svmLinear2"</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Is the best model consistently better across folds?</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">models</span><span class="op">$</span><span class="va">CVDifferences</span><span class="op">)</span></span></span>
@@ -230,9 +230,9 @@ and <code>BalancedAccuracy</code> is the mean balanced accuracy across classes.<
 <span class="r-out co"><span class="r-pr">#&gt;</span> Lower diagonal: p-value for H0: difference = 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> AUC </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            knn    svmLinear2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> knn               0.1303    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> svmLinear2 0.3267           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            svmLinear2 knn   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> svmLinear2            0.0103</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> knn        0.7606           </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>

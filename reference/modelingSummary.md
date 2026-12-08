@@ -51,11 +51,13 @@ modelingSummary(
 
 - metric:
 
-  Character. The metric used to rank the models, averaged across the
-  cross-validation folds. For classification: `"Accuracy"` (default),
-  `"Kappa"`, `"BalancedAccuracy"` or `"AUC"`. For regression: `"RMSE"`
-  (default), `"Rsquared"` or `"MAE"`. `RMSE` and `MAE` are ranked from
-  lowest to highest, all others from highest to lowest.
+  Character. The metric used both to tune each model (see
+  [`tuneTrain()`](https://icarda.github.io/icardaFIGSr/reference/tuneTrain.md))
+  and to rank the models, averaged across the cross-validation folds.
+  For classification: `"Accuracy"` (default), `"Kappa"`,
+  `"BalancedAccuracy"` or `"AUC"`. For regression: `"RMSE"` (default),
+  `"Rsquared"` or `"MAE"`. `RMSE` and `MAE` are ranked from lowest to
+  highest, all others from highest to lowest.
 
 - p:
 
@@ -202,13 +204,13 @@ models <- modelingSummary(data = septoriaDurumWC, y = "ST_S",
 #> Refined Training with optimized grid...
 models$Ranking
 #>   Rank     Method CV_Mean  CV_SD Test_Accuracy Test_Kappa Test_BalancedAccuracy
-#> 1    1        knn  0.6176 0.0763        0.6441     0.2875                 0.644
-#> 2    2 svmLinear2  0.4873 0.1553        0.7119     0.4232                 0.712
+#> 1    1 svmLinear2  0.6279 0.0895        0.6780     0.3576                0.6797
+#> 2    2        knn  0.6176 0.0763        0.6441     0.2875                0.6440
 #>   Test_AUC
-#> 1   0.6659
-#> 2   0.6982
+#> 1   0.7028
+#> 2   0.6659
 models$BestMethod
-#> [1] "knn"
+#> [1] "svmLinear2"
 
 # Is the best model consistently better across folds?
 summary(models$CVDifferences)
@@ -221,9 +223,9 @@ summary(models$CVDifferences)
 #> Lower diagonal: p-value for H0: difference = 0
 #> 
 #> AUC 
-#>            knn    svmLinear2
-#> knn               0.1303    
-#> svmLinear2 0.3267           
+#>            svmLinear2 knn   
+#> svmLinear2            0.0103
+#> knn        0.7606           
 #> 
 
 # \donttest{

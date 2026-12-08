@@ -53,7 +53,7 @@
                         <h4 data-toc-skip class="author">Chafik Analy,
 Khadija Aouzal, Zakaria Kehel</h4>
             
-            <h4 data-toc-skip class="date">2026-12-07</h4>
+            <h4 data-toc-skip class="date">2026-12-08</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/icarda/icardaFIGSr/blob/main/vignettes/ML_Workflows.Rmd" class="external-link"><code>vignettes/ML_Workflows.Rmd</code></a></small>
       <div class="d-none name"><code>ML_Workflows.Rmd</code></div>
@@ -130,12 +130,17 @@ identify the accessions most likely to be resistant.</p>
 </h3>
 <p><code>y</code> is a factor, so <code><a href="../reference/tuneTrain.html">tuneTrain()</a></code> performs a
 classification. <code>positive = "R"</code> sets the class of interest,
-used for the confusion matrix and the ROC curve.</p>
+used for the confusion matrix and the ROC curve.
+<code>metric = "AUC"</code> chooses the hyperparameters that best rank
+the accessions by their probability of being resistant, which is how the
+model is used in FIGS; the default, <code>"Accuracy"</code>, only checks
+whether the predicted class is right.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">knn.ST_S</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tuneTrain.html">tuneTrain</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">septoriaDurumWC</span>,</span>
 <span>                      y <span class="op">=</span> <span class="st">"ST_S"</span>,</span>
 <span>                      method <span class="op">=</span> <span class="st">"knn"</span>,</span>
 <span>                      positive <span class="op">=</span> <span class="st">"R"</span>,</span>
+<span>                      metric <span class="op">=</span> <span class="st">"AUC"</span>,</span>
 <span>                      number <span class="op">=</span> <span class="fl">5</span>, repeats <span class="op">=</span> <span class="fl">2</span>, length <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
 <p>The model performance on the test set:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
@@ -144,32 +149,32 @@ used for the confusion matrix and the ROC curve.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;           Reference</span></span>
 <span><span class="co">#&gt; Prediction  R  S</span></span>
-<span><span class="co">#&gt;          R 21  7</span></span>
-<span><span class="co">#&gt;          S 10 21</span></span>
+<span><span class="co">#&gt;          R 20 10</span></span>
+<span><span class="co">#&gt;          S 11 18</span></span>
 <span><span class="co">#&gt;                                           </span></span>
-<span><span class="co">#&gt;                Accuracy : 0.7119          </span></span>
-<span><span class="co">#&gt;                  95% CI : (0.5792, 0.8224)</span></span>
+<span><span class="co">#&gt;                Accuracy : 0.6441          </span></span>
+<span><span class="co">#&gt;                  95% CI : (0.5087, 0.7645)</span></span>
 <span><span class="co">#&gt;     No Information Rate : 0.5254          </span></span>
-<span><span class="co">#&gt;     P-Value [Acc &gt; NIR] : 0.002722        </span></span>
+<span><span class="co">#&gt;     P-Value [Acc &gt; NIR] : 0.04424         </span></span>
 <span><span class="co">#&gt;                                           </span></span>
-<span><span class="co">#&gt;                   Kappa : 0.4252          </span></span>
+<span><span class="co">#&gt;                   Kappa : 0.2875          </span></span>
 <span><span class="co">#&gt;                                           </span></span>
-<span><span class="co">#&gt;  Mcnemar's Test P-Value : 0.627626        </span></span>
+<span><span class="co">#&gt;  Mcnemar's Test P-Value : 1.00000         </span></span>
 <span><span class="co">#&gt;                                           </span></span>
-<span><span class="co">#&gt;             Sensitivity : 0.6774          </span></span>
-<span><span class="co">#&gt;             Specificity : 0.7500          </span></span>
-<span><span class="co">#&gt;          Pos Pred Value : 0.7500          </span></span>
-<span><span class="co">#&gt;          Neg Pred Value : 0.6774          </span></span>
+<span><span class="co">#&gt;             Sensitivity : 0.6452          </span></span>
+<span><span class="co">#&gt;             Specificity : 0.6429          </span></span>
+<span><span class="co">#&gt;          Pos Pred Value : 0.6667          </span></span>
+<span><span class="co">#&gt;          Neg Pred Value : 0.6207          </span></span>
 <span><span class="co">#&gt;              Prevalence : 0.5254          </span></span>
-<span><span class="co">#&gt;          Detection Rate : 0.3559          </span></span>
-<span><span class="co">#&gt;    Detection Prevalence : 0.4746          </span></span>
-<span><span class="co">#&gt;       Balanced Accuracy : 0.7137          </span></span>
+<span><span class="co">#&gt;          Detection Rate : 0.3390          </span></span>
+<span><span class="co">#&gt;    Detection Prevalence : 0.5085          </span></span>
+<span><span class="co">#&gt;       Balanced Accuracy : 0.6440          </span></span>
 <span><span class="co">#&gt;                                           </span></span>
 <span><span class="co">#&gt;        'Positive' Class : R               </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">AUC</span></span>
 <span><span class="co">#&gt; $`R vs Rest`</span></span>
-<span><span class="co">#&gt; [1] 0.6895</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.6659</span></span></code></pre></div>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">ROC_Curves</span></span>
 <span><span class="co">#&gt; $`R vs Rest`</span></span></code></pre></div>
@@ -198,17 +203,17 @@ from it.</p>
 <span><span class="co">#&gt; 1 5</span></span>
 <span><span class="va">knn.ST_S</span><span class="op">$</span><span class="va">Training</span><span class="op">$</span><span class="va">bestTune</span></span>
 <span><span class="co">#&gt;   k</span></span>
-<span><span class="co">#&gt; 3 5</span></span></code></pre></div>
+<span><span class="co">#&gt; 2 4</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="compare-methods-modelingsummary">2.2 Compare methods: <code>modelingSummary()</code><a class="anchor" aria-label="anchor" href="#compare-methods-modelingsummary"></a>
 </h3>
 <p><code><a href="../reference/modelingSummary.html">modelingSummary()</a></code> trains several methods with
-<code><a href="../reference/tuneTrain.html">tuneTrain()</a></code> and ranks them on the cross-validation results.
-All models share the same training/test split and the same
-cross-validation folds, so they are compared fold by fold. With the same
-settings and seed, its KNN model is the same as
-<code>knn.ST_S</code>.</p>
+<code><a href="../reference/tuneTrain.html">tuneTrain()</a></code> and ranks them on the cross-validation results
+of <code>metric</code>, which is also used to tune each model. All
+models share the same training/test split and the same cross-validation
+folds, so they are compared fold by fold. With the same settings and
+seed, its KNN model is the same as <code>knn.ST_S</code>.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">models.ST_S</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/modelingSummary.html">modelingSummary</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">septoriaDurumWC</span>,</span>
 <span>                               y <span class="op">=</span> <span class="st">"ST_S"</span>,</span>
@@ -218,13 +223,13 @@ settings and seed, its KNN model is the same as
 <span>                               number <span class="op">=</span> <span class="fl">5</span>, repeats <span class="op">=</span> <span class="fl">2</span>, length <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">models.ST_S</span><span class="op">$</span><span class="va">Ranking</span></span>
 <span><span class="co">#&gt;   Rank     Method CV_Mean  CV_SD Test_Accuracy Test_Kappa Test_BalancedAccuracy</span></span>
-<span><span class="co">#&gt; 1    1         rf  0.6705 0.1072        0.6441     0.2801                0.6388</span></span>
-<span><span class="co">#&gt; 2    2        knn  0.6460 0.0730        0.7119     0.4252                0.7137</span></span>
-<span><span class="co">#&gt; 3    3 svmLinear2  0.6342 0.1048        0.6780     0.3576                0.6797</span></span>
+<span><span class="co">#&gt; 1    1         rf  0.6952 0.0949        0.6441     0.2851                0.6423</span></span>
+<span><span class="co">#&gt; 2    2        knn  0.6691 0.0804        0.6441     0.2875                0.6440</span></span>
+<span><span class="co">#&gt; 3    3 svmLinear2  0.6373 0.0860        0.7119     0.4232                0.7120</span></span>
 <span><span class="co">#&gt;   Test_AUC</span></span>
-<span><span class="co">#&gt; 1   0.6636</span></span>
-<span><span class="co">#&gt; 2   0.6895</span></span>
-<span><span class="co">#&gt; 3   0.7028</span></span></code></pre></div>
+<span><span class="co">#&gt; 1   0.6521</span></span>
+<span><span class="co">#&gt; 2   0.6659</span></span>
+<span><span class="co">#&gt; 3   0.6866</span></span></code></pre></div>
 <p><code>CV_Mean</code> and <code>CV_SD</code> are the mean and standard
 deviation of the AUC across the cross-validation folds, used for the
 ranking. The test-set metrics (<code>Test_</code> columns) are given for
@@ -252,9 +257,9 @@ simpler or faster one can be preferred.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; AUC </span></span>
 <span><span class="co">#&gt;            rf     knn     svmLinear2</span></span>
-<span><span class="co">#&gt; rf                0.02454 0.03626   </span></span>
-<span><span class="co">#&gt; knn        0.3978         0.01172   </span></span>
-<span><span class="co">#&gt; svmLinear2 0.5655 1.0000</span></span></code></pre></div>
+<span><span class="co">#&gt; rf                0.02612 0.05799   </span></span>
+<span><span class="co">#&gt; knn        0.3376         0.03187   </span></span>
+<span><span class="co">#&gt; svmLinear2 0.1867 0.7336</span></span></code></pre></div>
 <p>Each element of <code>Models</code> is a complete
 <code><a href="../reference/tuneTrain.html">tuneTrain()</a></code> result. We keep the best-ranked one,
 <strong>rf</strong>:</p>
@@ -278,11 +283,11 @@ with <code>auc = TRUE</code>, returns the ROC curve and AUC.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span>Predicted <span class="op">=</span> <span class="va">best.eval</span><span class="op">$</span><span class="va">Predictions</span>, Observed <span class="op">=</span> <span class="va">best</span><span class="op">$</span><span class="va">`Test Data`</span><span class="op">$</span><span class="va">ST_S</span><span class="op">)</span></span>
 <span><span class="co">#&gt;          Observed</span></span>
 <span><span class="co">#&gt; Predicted  R  S</span></span>
-<span><span class="co">#&gt;         R 23 13</span></span>
-<span><span class="co">#&gt;         S  8 15</span></span>
+<span><span class="co">#&gt;         R 21 11</span></span>
+<span><span class="co">#&gt;         S 10 17</span></span>
 <span><span class="va">best.eval</span><span class="op">$</span><span class="va">AUC</span></span>
 <span><span class="co">#&gt; $`R vs Rest`</span></span>
-<span><span class="co">#&gt; [1] 0.6636</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.6521</span></span></code></pre></div>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">best.eval</span><span class="op">$</span><span class="va">ClassProbabilitiesPlot</span></span></code></pre></div>
 <div class="figure">
@@ -308,7 +313,7 @@ model are in <code>newdata</code>.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">best.new</span><span class="op">$</span><span class="va">Predictions</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  R  S </span></span>
-<span><span class="co">#&gt; 36 23</span></span></code></pre></div>
+<span><span class="co">#&gt; 32 27</span></span></code></pre></div>
 <p>The class probabilities rank the accessions, from the most to the
 least likely to be resistant: the top of the list is the FIGS subset to
 evaluate first.</p>
@@ -316,16 +321,16 @@ evaluate first.</p>
 <code class="sourceCode R"><span><span class="va">ranked</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">new_accessions</span>, <span class="va">best.new</span><span class="op">$</span><span class="va">ClassProbabilities</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ranked</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">ranked</span><span class="op">$</span><span class="va">R</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R"</span>, <span class="st">"S"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         R     S</span></span>
-<span><span class="co">#&gt; 65  0.978 0.022</span></span>
-<span><span class="co">#&gt; 163 0.976 0.024</span></span>
-<span><span class="co">#&gt; 177 0.964 0.036</span></span>
-<span><span class="co">#&gt; 162 0.958 0.042</span></span>
-<span><span class="co">#&gt; 32  0.948 0.052</span></span>
-<span><span class="co">#&gt; 136 0.946 0.054</span></span>
-<span><span class="co">#&gt; 123 0.922 0.078</span></span>
-<span><span class="co">#&gt; 102 0.888 0.112</span></span>
-<span><span class="co">#&gt; 98  0.880 0.120</span></span>
-<span><span class="co">#&gt; 1   0.824 0.176</span></span></code></pre></div>
+<span><span class="co">#&gt; 65  0.962 0.038</span></span>
+<span><span class="co">#&gt; 162 0.932 0.068</span></span>
+<span><span class="co">#&gt; 163 0.928 0.072</span></span>
+<span><span class="co">#&gt; 83  0.916 0.084</span></span>
+<span><span class="co">#&gt; 136 0.910 0.090</span></span>
+<span><span class="co">#&gt; 177 0.906 0.094</span></span>
+<span><span class="co">#&gt; 98  0.874 0.126</span></span>
+<span><span class="co">#&gt; 102 0.866 0.134</span></span>
+<span><span class="co">#&gt; 32  0.862 0.138</span></span>
+<span><span class="co">#&gt; 137 0.856 0.144</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -358,22 +363,26 @@ from it.</p>
 <span><span class="co">#&gt;  1  2  3 </span></span>
 <span><span class="co">#&gt; 96 87 10</span></span></code></pre></div>
 <p>The late class is rare: <code>imbalanceMethod = "up"</code> upsamples
-it in the training folds, so the model does not ignore it.</p>
+it in the training folds, so the model does not ignore it, and
+<code>metric = "BalancedAccuracy"</code> tunes the model on the mean
+balanced accuracy across classes, which, unlike accuracy, is not
+dominated by the frequent classes.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rf.DHE_class</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tuneTrain.html">tuneTrain</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">dhe_class</span>,</span>
 <span>                          y <span class="op">=</span> <span class="st">"DHE_class"</span>,</span>
 <span>                          method <span class="op">=</span> <span class="st">"rf"</span>,</span>
 <span>                          imbalanceMethod <span class="op">=</span> <span class="st">"up"</span>,</span>
+<span>                          metric <span class="op">=</span> <span class="st">"BalancedAccuracy"</span>,</span>
 <span>                          number <span class="op">=</span> <span class="fl">5</span>, repeats <span class="op">=</span> <span class="fl">2</span>, length <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">rf.DHE_class</span><span class="op">$</span><span class="va">ModelQuality</span><span class="op">$</span><span class="va">table</span></span>
 <span><span class="co">#&gt;           Reference</span></span>
 <span><span class="co">#&gt; Prediction  1  2  3</span></span>
-<span><span class="co">#&gt;          1 19  7  1</span></span>
-<span><span class="co">#&gt;          2  9 15  2</span></span>
-<span><span class="co">#&gt;          3  0  4  0</span></span>
+<span><span class="co">#&gt;          1 20  7  1</span></span>
+<span><span class="co">#&gt;          2  8 16  2</span></span>
+<span><span class="co">#&gt;          3  0  3  0</span></span>
 <span><span class="va">rf.DHE_class</span><span class="op">$</span><span class="va">ModelQuality</span><span class="op">$</span><span class="va">byClass</span><span class="op">[</span>, <span class="st">"Balanced Accuracy"</span><span class="op">]</span></span>
 <span><span class="co">#&gt;  Class: 1  Class: 2  Class: 3 </span></span>
-<span><span class="co">#&gt; 0.7013547 0.6110422 0.4629630</span></span></code></pre></div>
+<span><span class="co">#&gt; 0.7192118 0.6464020 0.4722222</span></span></code></pre></div>
 <p>Without <code>positive</code>, <code><a href="../reference/makePrediction.html">makePrediction()</a></code> computes
 a One-vs-Rest ROC curve and AUC for every class, and the overall
 multiclass AUC of Hand &amp; Till (2001), which is not affected by class
@@ -385,15 +394,15 @@ imbalance.</p>
 <span>                          auc <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">rf.eval</span><span class="op">$</span><span class="va">AUC</span></span>
 <span><span class="co">#&gt; $`1 vs Rest`</span></span>
-<span><span class="co">#&gt; [1] 0.7611</span></span>
+<span><span class="co">#&gt; [1] 0.7512</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $`2 vs Rest`</span></span>
-<span><span class="co">#&gt; [1] 0.6228</span></span>
+<span><span class="co">#&gt; [1] 0.6284</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $`3 vs Rest`</span></span>
-<span><span class="co">#&gt; [1] 0.6451</span></span>
+<span><span class="co">#&gt; [1] 0.7377</span></span>
 <span><span class="va">rf.eval</span><span class="op">$</span><span class="va">AUC_HandTill</span></span>
-<span><span class="co">#&gt; [1] 0.6515</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.6811</span></span></code></pre></div>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rf.eval</span><span class="op">$</span><span class="va">ROC_Curves</span><span class="op">[[</span><span class="st">"3 vs Rest"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
 <div class="figure">
@@ -464,6 +473,13 @@ Residuals vs predicted days to heading on the test set
 models fitted. Small values are fine to explore; the defaults give more
 stable estimates. <code>parallelComputing = TRUE</code> uses several
 cores.</li>
+<li>
+<strong>Metric</strong>: <code>metric</code> sets the criterion used
+to tune (and, in <code><a href="../reference/modelingSummary.html">modelingSummary()</a></code>, to rank) the models.
+<code>"AUC"</code> suits ranking accessions by probability;
+<code>"BalancedAccuracy"</code> or <code>"Kappa"</code> suit imbalanced
+classes; <code>"RMSE"</code>, <code>"MAE"</code> or
+<code>"Rsquared"</code> are used for regression.</li>
 <li>
 <strong>Methods</strong>: any <code>caret</code> method can be used
 (<code>names(caret::getModelInfo())</code>);

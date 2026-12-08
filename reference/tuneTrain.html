@@ -59,6 +59,7 @@ and comprehensive model evaluation for both classification and regression.</p>
 <span>  summary <span class="op">=</span> <span class="va">multiClassSummary</span>,</span>
 <span>  positive <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  imbalanceMethod <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  metric <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">1234</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -125,6 +126,20 @@ Default: <code>NULL</code>.</p></dd>
 <dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="figures/lifecycle-experimental.svg" alt="[Experimental]"></a> Character. Subsampling method ("up" or "down"). Default: <code>NULL</code>.</p></dd>
 
 
+<dt id="arg-metric">metric<a class="anchor" aria-label="anchor" href="#arg-metric"></a></dt>
+<dd><p>Character. The cross-validation metric used to choose the tuning
+parameters, in both the coarse and the refined search.
+For classification: <code>"Accuracy"</code>, <code>"Kappa"</code>, <code>"BalancedAccuracy"</code> or
+<code>"AUC"</code>; for regression: <code>"RMSE"</code>, <code>"Rsquared"</code> or <code>"MAE"</code>.
+Other metrics computed by <code>summary</code> can be given with their <code>caret</code> name
+(e.g. <code>"logLoss"</code>, <code>"prAUC"</code>). <code>RMSE</code>, <code>MAE</code> and <code>logLoss</code>
+are minimized, all others maximized.
+Default: <code>NULL</code>, i.e. <code>"Accuracy"</code> for classification and <code>"RMSE"</code> for
+regression (the <code>caret</code> defaults). <code>"AUC"</code> is recommended when the predicted
+probabilities are used to rank accessions, and <code>"BalancedAccuracy"</code> or
+<code>"Kappa"</code> when the classes are imbalanced. See 'Details'.</p></dd>
+
+
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
 <dd><p>Integer. Random seed used for the train/test split and the resampling folds.
 Models trained with the same <code>data</code>, <code>y</code>, <code>p</code>, <code>control</code>,
@@ -167,8 +182,13 @@ the mean of the pairwise class AUCs; equals the usual AUC for a binary target (C
 </ul><p>A two-stage tuning process is used for specific methods (KNN, RF, SVM, NNET) where
 an initial coarse search (returned as <code>Tuning</code>) is followed by a refined grid search
 centered on the best initial parameters (returned as <code>Training</code>). Both stages use the
-same training set and resampling folds.
-'</p>
+same training set and resampling folds.</p>
+<p>The tuning parameters are chosen on <code>metric</code>. Accuracy, the default for classification,
+only checks whether the predicted class is right at a probability threshold of 0.5: it can be
+misleading with imbalanced classes, and ignores how well the predicted probabilities rank
+the observations. For classification, <code>metric</code> must be computed by <code>summary</code>:
+<code>"AUC"</code> and <code>"BalancedAccuracy"</code> need <code><a href="https://rdrr.io/pkg/caret/man/postResample.html" class="external-link">caret::multiClassSummary</a></code> (the default)
+or <code><a href="https://rdrr.io/pkg/caret/man/postResample.html" class="external-link">caret::twoClassSummary</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

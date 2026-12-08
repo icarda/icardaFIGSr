@@ -74,13 +74,18 @@ table(septoriaDurumWC$ST_S)
 `y` is a factor, so
 [`tuneTrain()`](https://icarda.github.io/icardaFIGSr/reference/tuneTrain.md)
 performs a classification. `positive = "R"` sets the class of interest,
-used for the confusion matrix and the ROC curve.
+used for the confusion matrix and the ROC curve. `metric = "AUC"`
+chooses the hyperparameters that best rank the accessions by their
+probability of being resistant, which is how the model is used in FIGS;
+the default, `"Accuracy"`, only checks whether the predicted class is
+right.
 
 ``` r
 knn.ST_S <- tuneTrain(data = septoriaDurumWC,
                       y = "ST_S",
                       method = "knn",
                       positive = "R",
+                      metric = "AUC",
                       number = 5, repeats = 2, length = 5)
 ```
 
@@ -92,32 +97,32 @@ knn.ST_S$ModelQuality
 #> 
 #>           Reference
 #> Prediction  R  S
-#>          R 21  7
-#>          S 10 21
+#>          R 20 10
+#>          S 11 18
 #>                                           
-#>                Accuracy : 0.7119          
-#>                  95% CI : (0.5792, 0.8224)
+#>                Accuracy : 0.6441          
+#>                  95% CI : (0.5087, 0.7645)
 #>     No Information Rate : 0.5254          
-#>     P-Value [Acc > NIR] : 0.002722        
+#>     P-Value [Acc > NIR] : 0.04424         
 #>                                           
-#>                   Kappa : 0.4252          
+#>                   Kappa : 0.2875          
 #>                                           
-#>  Mcnemar's Test P-Value : 0.627626        
+#>  Mcnemar's Test P-Value : 1.00000         
 #>                                           
-#>             Sensitivity : 0.6774          
-#>             Specificity : 0.7500          
-#>          Pos Pred Value : 0.7500          
-#>          Neg Pred Value : 0.6774          
+#>             Sensitivity : 0.6452          
+#>             Specificity : 0.6429          
+#>          Pos Pred Value : 0.6667          
+#>          Neg Pred Value : 0.6207          
 #>              Prevalence : 0.5254          
-#>          Detection Rate : 0.3559          
-#>    Detection Prevalence : 0.4746          
-#>       Balanced Accuracy : 0.7137          
+#>          Detection Rate : 0.3390          
+#>    Detection Prevalence : 0.5085          
+#>       Balanced Accuracy : 0.6440          
 #>                                           
 #>        'Positive' Class : R               
 #> 
 knn.ST_S$AUC
 #> $`R vs Rest`
-#> [1] 0.6895
+#> [1] 0.6659
 ```
 
 ``` r
@@ -153,7 +158,7 @@ knn.ST_S$Tuning$bestTune
 #> 1 5
 knn.ST_S$Training$bestTune
 #>   k
-#> 3 5
+#> 2 4
 ```
 
 ### 2.2 Compare methods: `modelingSummary()`
@@ -161,10 +166,11 @@ knn.ST_S$Training$bestTune
 [`modelingSummary()`](https://icarda.github.io/icardaFIGSr/reference/modelingSummary.md)
 trains several methods with
 [`tuneTrain()`](https://icarda.github.io/icardaFIGSr/reference/tuneTrain.md)
-and ranks them on the cross-validation results. All models share the
-same training/test split and the same cross-validation folds, so they
-are compared fold by fold. With the same settings and seed, its KNN
-model is the same as `knn.ST_S`.
+and ranks them on the cross-validation results of `metric`, which is
+also used to tune each model. All models share the same training/test
+split and the same cross-validation folds, so they are compared fold by
+fold. With the same settings and seed, its KNN model is the same as
+`knn.ST_S`.
 
 ``` r
 models.ST_S <- modelingSummary(data = septoriaDurumWC,
@@ -175,13 +181,13 @@ models.ST_S <- modelingSummary(data = septoriaDurumWC,
                                number = 5, repeats = 2, length = 5)
 models.ST_S$Ranking
 #>   Rank     Method CV_Mean  CV_SD Test_Accuracy Test_Kappa Test_BalancedAccuracy
-#> 1    1         rf  0.6705 0.1072        0.6441     0.2801                0.6388
-#> 2    2        knn  0.6460 0.0730        0.7119     0.4252                0.7137
-#> 3    3 svmLinear2  0.6342 0.1048        0.6780     0.3576                0.6797
+#> 1    1         rf  0.6952 0.0949        0.6441     0.2851                0.6423
+#> 2    2        knn  0.6691 0.0804        0.6441     0.2875                0.6440
+#> 3    3 svmLinear2  0.6373 0.0860        0.7119     0.4232                0.7120
 #>   Test_AUC
-#> 1   0.6636
-#> 2   0.6895
-#> 3   0.7028
+#> 1   0.6521
+#> 2   0.6659
+#> 3   0.6866
 ```
 
 `CV_Mean` and `CV_SD` are the mean and standard deviation of the AUC
@@ -214,9 +220,9 @@ summary(models.ST_S$CVDifferences)
 #> 
 #> AUC 
 #>            rf     knn     svmLinear2
-#> rf                0.02454 0.03626   
-#> knn        0.3978         0.01172   
-#> svmLinear2 0.5655 1.0000
+#> rf                0.02612 0.05799   
+#> knn        0.3376         0.03187   
+#> svmLinear2 0.1867 0.7336
 ```
 
 Each element of `Models` is a complete
@@ -244,11 +250,11 @@ best.eval <- makePrediction(newdata = best$`Test Data`,
 table(Predicted = best.eval$Predictions, Observed = best$`Test Data`$ST_S)
 #>          Observed
 #> Predicted  R  S
-#>         R 23 13
-#>         S  8 15
+#>         R 21 11
+#>         S 10 17
 best.eval$AUC
 #> $`R vs Rest`
-#> [1] 0.6636
+#> [1] 0.6521
 ```
 
 ``` r
@@ -276,7 +282,7 @@ best.new <- makePrediction(newdata = new_accessions, model = best$Training)
 table(best.new$Predictions)
 #> 
 #>  R  S 
-#> 36 23
+#> 32 27
 ```
 
 The class probabilities rank the accessions, from the most to the least
@@ -287,16 +293,16 @@ evaluate first.
 ranked <- cbind(new_accessions, best.new$ClassProbabilities)
 head(ranked[order(ranked$R, decreasing = TRUE), c("R", "S")], 10)
 #>         R     S
-#> 65  0.978 0.022
-#> 163 0.976 0.024
-#> 177 0.964 0.036
-#> 162 0.958 0.042
-#> 32  0.948 0.052
-#> 136 0.946 0.054
-#> 123 0.922 0.078
-#> 102 0.888 0.112
-#> 98  0.880 0.120
-#> 1   0.824 0.176
+#> 65  0.962 0.038
+#> 162 0.932 0.068
+#> 163 0.928 0.072
+#> 83  0.916 0.084
+#> 136 0.910 0.090
+#> 177 0.906 0.094
+#> 98  0.874 0.126
+#> 102 0.866 0.134
+#> 32  0.862 0.138
+#> 137 0.856 0.144
 ```
 
 ## 3. Other tasks
@@ -332,23 +338,27 @@ table(dhe_class$DHE_class)
 ```
 
 The late class is rare: `imbalanceMethod = "up"` upsamples it in the
-training folds, so the model does not ignore it.
+training folds, so the model does not ignore it, and
+`metric = "BalancedAccuracy"` tunes the model on the mean balanced
+accuracy across classes, which, unlike accuracy, is not dominated by the
+frequent classes.
 
 ``` r
 rf.DHE_class <- tuneTrain(data = dhe_class,
                           y = "DHE_class",
                           method = "rf",
                           imbalanceMethod = "up",
+                          metric = "BalancedAccuracy",
                           number = 5, repeats = 2, length = 5)
 rf.DHE_class$ModelQuality$table
 #>           Reference
 #> Prediction  1  2  3
-#>          1 19  7  1
-#>          2  9 15  2
-#>          3  0  4  0
+#>          1 20  7  1
+#>          2  8 16  2
+#>          3  0  3  0
 rf.DHE_class$ModelQuality$byClass[, "Balanced Accuracy"]
 #>  Class: 1  Class: 2  Class: 3 
-#> 0.7013547 0.6110422 0.4629630
+#> 0.7192118 0.6464020 0.4722222
 ```
 
 Without `positive`,
@@ -364,15 +374,15 @@ rf.eval <- makePrediction(newdata = rf.DHE_class$`Test Data`,
                           auc = TRUE)
 rf.eval$AUC
 #> $`1 vs Rest`
-#> [1] 0.7611
+#> [1] 0.7512
 #> 
 #> $`2 vs Rest`
-#> [1] 0.6228
+#> [1] 0.6284
 #> 
 #> $`3 vs Rest`
-#> [1] 0.6451
+#> [1] 0.7377
 rf.eval$AUC_HandTill
-#> [1] 0.6515
+#> [1] 0.6811
 ```
 
 ``` r
@@ -456,6 +466,11 @@ head(makePrediction(newdata = new_dhe, model = best.DHE$Training)$Predictions)
   number of models fitted. Small values are fine to explore; the
   defaults give more stable estimates. `parallelComputing = TRUE` uses
   several cores.
+- **Metric**: `metric` sets the criterion used to tune (and, in
+  [`modelingSummary()`](https://icarda.github.io/icardaFIGSr/reference/modelingSummary.md),
+  to rank) the models. `"AUC"` suits ranking accessions by probability;
+  `"BalancedAccuracy"` or `"Kappa"` suit imbalanced classes; `"RMSE"`,
+  `"MAE"` or `"Rsquared"` are used for regression.
 - **Methods**: any `caret` method can be used
   (`names(caret::getModelInfo())`);
   [`modelingSummary()`](https://icarda.github.io/icardaFIGSr/reference/modelingSummary.md)
