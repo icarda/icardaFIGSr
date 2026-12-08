@@ -88,16 +88,17 @@ for a specified crop or a list of accession numbers. The retrieved
 passport descriptors include:</p>
 <ul>
 <li>
-<strong>IG:</strong> Accession number, the unique identifier for
-accessions within a genebank.</li>
+<strong>AccessionNumber:</strong> Accession number, the unique
+identifier for accessions within a genebank.</li>
 <li>
-<strong>Crop:</strong> Crop name associated with the accession.</li>
+<strong>CropName:</strong> Crop name associated with the
+accession.</li>
 <li>
-<strong>Taxon name:</strong> Scientific name of the sample composed
+<strong>TaxonName:</strong> Scientific name of the sample composed
 of genus+species.</li>
 <li>
-<strong>Country:</strong> 3-letter ISO 3166-1 code of the sample’s
-country of origin.</li>
+<strong>CountryOfOrigin:</strong> 3-letter ISO 3166-1 code of the
+sample’s country of origin.</li>
 <li>
 <strong>PopulationType:</strong> Biological status of the
 sample.</li>
@@ -116,10 +117,10 @@ decimal degrees format.</li>
 <strong>Province:</strong> Name of administrative division below the
 country level.</li>
 <li>
-<strong>ADM1:</strong> First level administrative division in the
-country.</li>
+<strong>Admin1stLevel:</strong> First level administrative division
+in the country.</li>
 <li>
-<strong>SITE:</strong> Locality where the sample was collected.</li>
+<strong>Site:</strong> Locality where the sample was collected.</li>
 <li>
 <strong>CollectionYear:</strong> Year when the sample was
 collected.</li>
@@ -132,7 +133,10 @@ collected.</li>
 describing the available traits ontologies. The dataframe includes:</p>
 <ul>
 <li>
-<strong>Id:</strong> A unique identifier for each trait associated
+<strong>CROP_NAME:</strong> A unique identifier for each trait
+associated with the crop.</li>
+<li>
+<strong>ID:</strong> A unique identifier for each trait associated
 with the crop.</li>
 <li>
 <strong>Trait:</strong> The trait name being measured or observed
@@ -141,7 +145,7 @@ with the crop.</li>
 <strong>Options:</strong> Code-value pairs for coded traits (e.g.,
 ‘1-Narrow; 2-Medium; 3-Large’ for <em>flag leaf width</em> trait).</li>
 <li>
-<strong>Field:</strong> The abbreviated name of the trait.</li>
+<strong>FieldName:</strong> The abbreviated name of the trait.</li>
 </ul>
 </div>
 <div class="section level3">
@@ -231,38 +235,41 @@ onset data from <code><a href="../reference/getOnset.html">getOnset()</a></code>
 <span><span class="fu"><a href="../reference/getTraits.html">getTraits</a></span><span class="op">(</span>crop <span class="op">=</span> <span class="st">'barley'</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Pick the traitID of the trait of interest from the output of getTraits (e.g. Awn roughness has traitID=83 for barley), and then get the trait observations</span></span>
-<span><span class="fu"><a href="../reference/getTraitsData.html">getTraitsData</a></span><span class="op">(</span>IG <span class="op">=</span> <span class="va">barley_accs</span><span class="op">$</span><span class="va">IG</span>, traitID <span class="op">=</span> <span class="fl">83</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/getTraitsData.html">getTraitsData</a></span><span class="op">(</span>IG <span class="op">=</span> <span class="va">barley_accs</span><span class="op">$</span><span class="va">AccessionNumber</span>, traitID <span class="op">=</span> <span class="fl">83</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># To get data for many traits at once, e.g. Awn roughness (traitID=83), Plant height (traitID=93) and Days to heading (traitID=89)</span></span>
 <span><span class="co"># Define the traits of interest</span></span>
 <span><span class="va">traits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">83</span>,<span class="fl">93</span>,<span class="fl">89</span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># Initialize an empty list to store the results</span></span>
 <span><span class="va">Barley_Accessions_Traits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Loop through each TraitID</span></span>
-<span><span class="kw">for</span> <span class="op">(</span><span class="va">trait_id</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">traits</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span>
-<span>  <span class="co"># Extract trait data for the current TraitID</span></span>
-<span>  <span class="va">trait_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/getTraitsData.html">getTraitsData</a></span><span class="op">(</span>IG <span class="op">=</span> <span class="va">barley_accs</span><span class="op">$</span><span class="va">IG</span>,</span>
-<span>                                traitID <span class="op">=</span> <span class="va">traits</span><span class="op">[</span><span class="va">trait_id</span><span class="op">]</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">trait_data</span><span class="op">)</span><span class="op">&lt;</span><span class="fl">1</span><span class="op">)</span><span class="op">{</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">traits</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">current_trait</span> <span class="op">&lt;-</span> <span class="va">traits</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
+<span>  </span>
+<span>  <span class="va">trait_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/getTraitsData.html">getTraitsData</a></span><span class="op">(</span></span>
+<span>    IG <span class="op">=</span> <span class="va">barley_accs</span><span class="op">$</span><span class="va">AccessionNumber</span>,</span>
+<span>    traitID <span class="op">=</span> <span class="va">current_trait</span></span>
+<span>  <span class="op">)</span></span>
+<span>  </span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">trait_data</span><span class="op">)</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">trait_data</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="kw">next</span></span>
 <span>  <span class="op">}</span></span>
-<span></span>
-<span>  <span class="co"># Check if the trait_data contains 'IG', 'YEAR' and a trait-specific </span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IG"</span>, <span class="st">"YEAR"</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">trait_data</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span>
-<span>    <span class="co"># Extract 'IG', 'YEAR', and the last column (trait-specific column)</span></span>
-<span>    <span class="va">last_col</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">trait_data</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">trait_data</span><span class="op">)</span><span class="op">]</span></span>
-<span>    <span class="va">trait_data</span> <span class="op">&lt;-</span> <span class="va">trait_data</span><span class="op">[</span> ,<span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IG"</span>,<span class="st">"YEAR"</span>, <span class="va">last_col</span><span class="op">)</span><span class="op">]</span></span>
+<span>  </span>
+<span>  <span class="va">cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">trait_data</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AccessionNumber"</span>, <span class="st">"YEAR"</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">cols</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">cols</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">trait_name</span> <span class="op">&lt;-</span> <span class="va">cols</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">cols</span><span class="op">)</span><span class="op">]</span></span>
 <span>    </span>
-<span>    <span class="co"># Add Trait_name column</span></span>
-<span>    <span class="va">trait_data</span><span class="op">$</span><span class="va">Trait_name</span> <span class="op">&lt;-</span> <span class="va">last_col</span></span>
+<span>    <span class="va">out_df</span> <span class="op">&lt;-</span> <span class="va">trait_data</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu">transmute</span><span class="op">(</span></span>
+<span>        AccessionNumber <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">AccessionNumber</span><span class="op">)</span>,</span>
+<span>        Year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">YEAR</span><span class="op">)</span>,</span>
+<span>        Trait_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">.data</span><span class="op">[[</span><span class="va">trait_name</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>        Trait_name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">trait_name</span><span class="op">)</span></span>
+<span>      <span class="op">)</span></span>
 <span>    </span>
-<span>    <span class="co"># Rename trait_value</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">trait_data</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IG"</span>,<span class="st">"Year"</span>,<span class="st">"Trait_value"</span>,<span class="st">"Trait_name"</span><span class="op">)</span></span>
+<span>    <span class="va">Barley_Accessions_Traits</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">current_trait</span><span class="op">)</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">out_df</span></span>
 <span>  <span class="op">}</span></span>
-<span>  <span class="co"># Store the result in the list</span></span>
-<span>  <span class="va">Barley_Accessions_Traits</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">trait_id</span><span class="op">)</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">trait_data</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="co"># Bind all datasets together (converting a list into a dataframe)</span></span>
@@ -377,7 +384,7 @@ calculated growing degree days <code>gdd</code>, their cumulatives
 <span><span class="va">Sites</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">as.factor</a></span><span class="op">(</span><span class="va">durumDaily</span><span class="op">$</span><span class="va">site_code</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Get growth period for durum wheat with specified temperature range</span></span>
-<span><span class="va">growth</span> <span class="op">&lt;-</span> <span class="fu">icardaFIGSr</span><span class="fu">::</span><span class="fu"><a href="../reference/getGrowthPeriod.html">getGrowthPeriod</a></span><span class="op">(</span>sitecode <span class="op">=</span> <span class="va">Sites</span>,</span>
+<span><span class="va">growth</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/getGrowthPeriod.html">getGrowthPeriod</a></span><span class="op">(</span>sitecode <span class="op">=</span> <span class="va">Sites</span>,</span>
 <span>                              crop <span class="op">=</span> <span class="st">'Durum wheat'</span>, base <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>                              max <span class="op">=</span> <span class="fl">35</span>, gdd <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
