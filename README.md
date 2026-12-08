@@ -5,18 +5,19 @@
 
 ## Overview
 
-The `icardaFIGSr` package provides tools for applying the Focused Identification of Germplasm Strategy (FIGS) to plant genetic resources data. With FIGS, users can subset collections efficiently to identify promising accessions based on traits, environmental data, and statistical workflows. This package is designed to support researchers and genebank managers in the identification of targeted germplasm subsets for plant breeding, research & developpement, and conservation purposes.
+The `icardaFIGSr` package provides tools for applying the Focused Identification of Germplasm Strategy (FIGS) to plant genetic resources data. With FIGS, users can subset collections efficiently to identify promising accessions based on traits, environmental data, and statistical workflows. This package is designed to support researchers and genebank managers in the identification of targeted germplasm subsets for plant breeding, research & development, and conservation purposes.
 
 ## Features
 
 - **Data Retrieval**:
-  - Access and preprocess genebank and environmental datasets.
+  - Access and preprocess ICARDA genebank and environmental datasets.
   - Handle climatic data and crop-specific parameters effectively.
 
-- **Modeling and Analysis**:
-  - Automated data partitionning,
-  - Two-stage hyperparameter tuning (coarse and refined), 
-  - Comprehensive model evaluation for both classification and regression.
+- **Modeling and Analysis**: a three-step predictive modeling workflow for classification (binary and multiclass) and regression, built on `caret`:
+  - `tuneTrain()`: splits the data into training and test sets, tunes the hyperparameters by repeated cross-validation in two stages (coarse, then refined for KNN, RF, SVM and NNET) on a metric of your choice (e.g. Accuracy, AUC, Balanced Accuracy, RMSE), optionally handles class imbalance (up/down-sampling, SMOTE, ROSE), and evaluates the final model on the test set.
+  - `modelingSummary()`: trains several methods on the same split and cross-validation folds, ranks them on the chosen metric, and tests whether their differences are significant.
+  - `makePrediction()`: evaluates a trained model on data with known values (confusion matrix, One-vs-Rest ROC curves and AUC, Hand & Till multiclass AUC, residuals), or predicts classes, class probabilities or values for unevaluated accessions, so they can be ranked to select a FIGS subset.
+  - Results such as predictions, confusion matrices and probabilities are reported, along with variable importance and diagnostic plots.
 
 - **Built-in Datasets**:
   - Access preloaded datasets such as `DurumWheatDHEWC`, `BarleyRNOWC`, and `FIGS` subsets, among others.
