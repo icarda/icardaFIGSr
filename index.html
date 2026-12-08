@@ -54,7 +54,7 @@
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>The <code>icardaFIGSr</code> package provides tools for applying the Focused Identification of Germplasm Strategy (FIGS) to plant genetic resources data. With FIGS, users can subset collections efficiently to identify promising accessions based on traits, environmental data, and statistical workflows. This package is designed to support researchers and genebank managers in the identification of targeted germplasm subsets for plant breeding, research &amp; developpement, and conservation purposes.</p>
+<p>The <code>icardaFIGSr</code> package provides tools for applying the Focused Identification of Germplasm Strategy (FIGS) to plant genetic resources data. With FIGS, users can subset collections efficiently to identify promising accessions based on traits, environmental data, and statistical workflows. This package is designed to support researchers and genebank managers in the identification of targeted germplasm subsets for plant breeding, research &amp; development, and conservation purposes.</p>
 </div>
 <div class="section level2">
 <h2 id="features">Features<a class="anchor" aria-label="anchor" href="#features"></a>
@@ -63,16 +63,20 @@
 <li>
 <strong>Data Retrieval</strong>:
 <ul>
-<li>Access and preprocess genebank and environmental datasets.</li>
+<li>Access and preprocess ICARDA genebank and environmental datasets.</li>
 <li>Handle climatic data and crop-specific parameters effectively.</li>
 </ul>
 </li>
 <li>
-<strong>Modeling and Analysis</strong>:
+<strong>Modeling and Analysis</strong>: a three-step predictive modeling workflow for classification (binary and multiclass) and regression, built on <code>caret</code>:
 <ul>
-<li>Automated data partitionning,</li>
-<li>Two-stage hyperparameter tuning (coarse and refined),</li>
-<li>Comprehensive model evaluation for both classification and regression.</li>
+<li>
+<code><a href="reference/tuneTrain.html">tuneTrain()</a></code>: splits the data into training and test sets, tunes the hyperparameters by repeated cross-validation in two stages (coarse, then refined for KNN, RF, SVM and NNET) on a metric of your choice (e.g. Accuracy, AUC, Balanced Accuracy, RMSE), optionally handles class imbalance (up/down-sampling, SMOTE, ROSE), and evaluates the final model on the test set.</li>
+<li>
+<code><a href="reference/modelingSummary.html">modelingSummary()</a></code>: trains several methods on the same split and cross-validation folds, ranks them on the chosen metric, and tests whether their differences are significant.</li>
+<li>
+<code><a href="reference/makePrediction.html">makePrediction()</a></code>: evaluates a trained model on data with known values (confusion matrix, One-vs-Rest ROC curves and AUC, Hand &amp; Till multiclass AUC, residuals), or predicts classes, class probabilities or values for unevaluated accessions, so they can be ranked to select a FIGS subset.</li>
+<li>Results such as predictions, confusion matrices and probabilities are reported, along with variable importance and diagnostic plots.</li>
 </ul>
 </li>
 <li>

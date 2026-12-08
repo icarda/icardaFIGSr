@@ -5,7 +5,7 @@ retrieving crop-related data from ICARDA Genebank database, and provides
 examples of fetching key data.
 
 > Running some functions will prompt you to enter your user name and
-> password, if not previously authentified.
+> password, if not previously authenticated.
 
 ## Functions
 
@@ -43,7 +43,7 @@ of accession numbers. The retrieved passport descriptors include:
 
 [`getTraits()`](https://icarda.github.io/icardaFIGSr/reference/getTraits.md)
 returns a dataframe for each specified crop describing the available
-traits ontologies. The dataframe includes:
+trait ontologies. The dataframe includes:
 
 - **CROP_NAME:** A unique identifier for each trait associated with the
   crop.
@@ -90,8 +90,8 @@ getCrops()
 # Get all the cultivated barley accessions and their basic passport data
 getAccessions(crop = 'barley')
 
-# Include DOI, taxonomy, collection year and other identifiers to the output 
-getAccessions(crop = 'barley', doi = TRUE, taxon = TRUE, collectionYear = TRUE, other_id = TRUE)
+# Include other identifiers to the output 
+getAccessions(crop = 'barley', other_id = TRUE)
 
 # Get only available accessions for distribution for barley
 getAccessions(crop = 'barley', available = TRUE)
@@ -130,7 +130,7 @@ mapAccessions(FIGS, long = 'Longitude', lat = 'Latitude', y = 'SodicityIndex')
 mapAccessions(FIGS, long = 'Longitude', lat = 'Latitude', y = 'PopulationType')
 ```
 
-### Traits Data
+### Trait Data
 
 ``` r
 # To get data of one trait for a list of accessions:
