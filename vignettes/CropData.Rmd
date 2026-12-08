@@ -19,7 +19,7 @@ knitr::opts_chunk$set(
 ```
 This vignette lists the functions from the icardaFIGSr package used for retrieving crop-related data from ICARDA Genebank database, and provides examples of fetching key data.
 
-> Running some functions will prompt you to enter your user name and password, if not previously authentified.
+> Running some functions will prompt you to enter your user name and password, if not previously authenticated.
 
 ## Functions
 ### getCrops()
@@ -46,7 +46,7 @@ This vignette lists the functions from the icardaFIGSr package used for retrievi
 
 ### getTraits()
 
-`getTraits()` returns a dataframe for each specified crop describing the available traits ontologies. The dataframe includes:  
+`getTraits()` returns a dataframe for each specified crop describing the available trait ontologies. The dataframe includes:  
 
 * **CROP_NAME:** A unique identifier for each trait associated with the crop.
 * **ID:** A unique identifier for each trait associated with the crop.
@@ -79,8 +79,8 @@ getCrops()
 # Get all the cultivated barley accessions and their basic passport data
 getAccessions(crop = 'barley')
 
-# Include DOI, taxonomy, collection year and other identifiers to the output 
-getAccessions(crop = 'barley', doi = TRUE, taxon = TRUE, collectionYear = TRUE, other_id = TRUE)
+# Include other identifiers to the output 
+getAccessions(crop = 'barley', other_id = TRUE)
 
 # Get only available accessions for distribution for barley
 getAccessions(crop = 'barley', available = TRUE)
@@ -114,7 +114,7 @@ mapAccessions(FIGS, long = 'Longitude', lat = 'Latitude', y = 'PopulationType')
 
 ```
 
-### Traits Data
+### Trait Data
 ```r
 # To get data of one trait for a list of accessions:
 # Get the list of accessions for a crop of interest, e.g. barley:
