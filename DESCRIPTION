@@ -4,25 +4,28 @@ Title: Subsetting Using Focused Identification of the Germplasm Strategy
     (FIGS)
 Version: 2.0.0
 Authors@R: c(
-    person("Zakaria", "Kehel", , "z.kehel@cgiar.org", role = c("aut", "cre")),
+    person("Khadija", "Aouzal", , "k.aouzal@cgiar.org", role = c("aut", "cre")),
+    person("Zakaria", "Kehel", , "z.kehel@cgiar.org", role = "aut"),
     person("Chafik", "Analy", role = "aut"),
-    person("Khadija", "Aouzal", role = "aut"),
     person("Khadija", "Aziz", role = "aut"),
     person("Bancy", "Ngatia", role = "aut"),
     person("Zainab", "Azough", role = "ctb"),
     person("Amal", "Ibnelhobyb", role = "ctb"),
     person("Fawzy", "Nawar", role = "ctb"),
-    person("Ortiz", "Tamara", role = "ctb")
+    person("Tamara", "Ortiz", role = "ctb")
   )
-Description: The 'icardaFIGSr' package provides tools for running the
-    Focused Identification of the Germplasm Strategy (FIGS).  This
-    strategy helps create optimal subsets from genebank collections for
-    research and breeding purposes.
+Description: Tools for applying the Focused Identification of Germplasm
+    Strategy (FIGS), which uses the environment of collecting sites to
+    select subsets of genebank accessions most likely to carry traits of
+    interest. Retrieves accession and trait data from the ICARDA genebank database,
+    extracts climate data for collecting sites, and provides a predictive
+    modeling workflow, built on 'caret', to train, compare and apply models
+    that rank unevaluated accessions for research and breeding.
 URL: https://icarda.github.io/icardaFIGSr/, https://github.com/icarda/icardaFIGSr
 BugReports: https://github.com/icarda/icardaFIGSr/issues
 License: MIT + file LICENSE
 Depends:
-    R (>= 3.5.0)
+    R (>= 4.1.0)
 Imports:
     caret,
     doParallel,
@@ -51,7 +54,6 @@ Suggests:
     MLmetrics,
     randomForest,
     rmarkdown,
-    testthat,
     ROSE,
     themis
 VignetteBuilder: 
@@ -62,4 +64,3 @@ LazyData: true
 NeedsCompilation: no
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.2
-RoxygenNote: 7.3.3

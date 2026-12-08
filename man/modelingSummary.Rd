@@ -54,8 +54,8 @@ For regression: \code{"RMSE"} (default), \code{"Rsquared"} or \code{"MAE"}.
 Default: \code{c("center", "scale")}.}
 
 \item{summary}{Function computing the resampling performance metrics. If \code{NULL} (default),
-\code{\link[caret:postResample]{caret::multiClassSummary()}} is used for classification and
-\code{\link[caret:postResample]{caret::defaultSummary()}} for regression.}
+\code{\link[caret:multiClassSummary]{caret::multiClassSummary()}} is used for classification and
+\code{\link[caret:defaultSummary]{caret::defaultSummary()}} for regression.}
 
 \item{positive}{Character. The positive class for binary classification, given as one
 of the levels of \code{y}. Default: \code{NULL} (first level).}

@@ -17,86 +17,112 @@ export(splitData)
 export(tuneTrain)
 export(varimpPred)
 import(leaflet)
-importFrom(caret,confusionMatrix)
-importFrom(caret,createDataPartition)
-importFrom(caret,createFolds)
-importFrom(caret,createMultiFolds)
-importFrom(caret,createResample)
-importFrom(caret,defaultSummary)
-importFrom(caret,getModelInfo)
-importFrom(caret,multiClassSummary)
-importFrom(caret,postResample)
-importFrom(caret,predict.train)
-importFrom(caret,resamples)
-importFrom(caret,train)
-importFrom(caret,trainControl)
-importFrom(caret,varImp)
+importFrom(caret,
+  confusionMatrix,
+  createDataPartition,
+  createFolds,
+  createMultiFolds,
+  createResample,
+  defaultSummary,
+  getModelInfo,
+  multiClassSummary,
+  postResample,
+  predict.train,
+  resamples,
+  train,
+  trainControl,
+  varImp
+)
 importFrom(data.table,rbindlist)
 importFrom(doParallel,registerDoParallel)
-importFrom(dplyr,across)
-importFrom(dplyr,arrange)
-importFrom(dplyr,ends_with)
-importFrom(dplyr,filter)
-importFrom(dplyr,glimpse)
-importFrom(dplyr,group_by)
-importFrom(dplyr,lag)
-importFrom(dplyr,left_join)
-importFrom(dplyr,mutate)
-importFrom(dplyr,row_number)
-importFrom(dplyr,select)
-importFrom(dplyr,slice)
+importFrom(dplyr,
+  across,
+  arrange,
+  ends_with,
+  filter,
+  glimpse,
+  group_by,
+  lag,
+  left_join,
+  mutate,
+  row_number,
+  select,
+  slice
+)
 importFrom(foreach,registerDoSEQ)
 importFrom(geodata,worldclim_global)
-importFrom(ggplot2,aes)
-importFrom(ggplot2,annotate)
-importFrom(ggplot2,coord_equal)
-importFrom(ggplot2,coord_flip)
-importFrom(ggplot2,facet_wrap)
-importFrom(ggplot2,geom_abline)
-importFrom(ggplot2,geom_boxplot)
-importFrom(ggplot2,geom_col)
-importFrom(ggplot2,geom_histogram)
-importFrom(ggplot2,geom_line)
-importFrom(ggplot2,geom_point)
-importFrom(ggplot2,geom_smooth)
-importFrom(ggplot2,ggplot)
-importFrom(ggplot2,labs)
-importFrom(ggplot2,scale_colour_brewer)
-importFrom(ggplot2,scale_fill_brewer)
-importFrom(ggplot2,theme_bw)
-importFrom(httr2,oauth_client)
-importFrom(httr2,req_body_json)
-importFrom(httr2,req_oauth_password)
-importFrom(httr2,req_perform)
-importFrom(httr2,request)
-importFrom(httr2,resp_body_json)
-importFrom(lifecycle,deprecate_warn)
-importFrom(lifecycle,deprecated)
-importFrom(lifecycle,is_present)
-importFrom(pROC,auc)
-importFrom(pROC,ggroc)
-importFrom(pROC,multiclass.roc)
-importFrom(pROC,roc)
-importFrom(parallel,detectCores)
-importFrom(parallel,makeCluster)
-importFrom(parallel,stopCluster)
-importFrom(plotROC,calc_auc)
-importFrom(plotROC,geom_roc)
-importFrom(plotROC,style_roc)
-importFrom(plyr,ddply)
-importFrom(plyr,join)
+importFrom(ggplot2,
+  aes,
+  annotate,
+  coord_equal,
+  coord_flip,
+  facet_wrap,
+  geom_abline,
+  geom_boxplot,
+  geom_col,
+  geom_histogram,
+  geom_line,
+  geom_point,
+  geom_smooth,
+  ggplot,
+  labs,
+  scale_colour_brewer,
+  scale_fill_brewer,
+  theme_bw
+)
+importFrom(httr2,
+  oauth_client,
+  req_body_json,
+  req_oauth_password,
+  req_perform,
+  request,
+  resp_body_json
+)
+importFrom(lifecycle,
+  deprecate_warn,
+  deprecated,
+  is_present
+)
+importFrom(pROC,
+  auc,
+  ggroc,
+  multiclass.roc,
+  roc
+)
+importFrom(parallel,
+  detectCores,
+  makeCluster,
+  stopCluster
+)
+importFrom(plotROC,
+  calc_auc,
+  geom_roc,
+  style_roc
+)
+importFrom(plyr,
+  ddply,
+  join
+)
 importFrom(purrr,pluck)
-importFrom(reshape2,dcast)
-importFrom(reshape2,melt)
-importFrom(stats,predict)
-importFrom(stats,reorder)
-importFrom(stats,sd)
-importFrom(stats,setNames)
-importFrom(stats,xtabs)
-importFrom(terra,extract)
-importFrom(terra,rast)
-importFrom(terra,vect)
+importFrom(reshape2,
+  dcast,
+  melt
+)
+importFrom(stats,
+  predict,
+  reorder,
+  sd,
+  setNames,
+  xtabs
+)
+importFrom(terra,
+  extract,
+  rast,
+  vect
+)
 importFrom(tidyr,fill)
-importFrom(utils,askYesNo)
-importFrom(utils,capture.output)
-importFrom(utils,stack)
+importFrom(utils,
+  askYesNo,
+  capture.output,
+  stack
+)

@@ -28,7 +28,9 @@ and the files are deleted at the end of the R session.}
 }
 \value{
 A \code{data.frame} merging the original \code{sites} data
-with the extracted climatic variables.
+with the extracted climatic variables. If the WorldClim server cannot be
+reached, \code{NULL} is returned (invisibly) with a message; if only some
+variables could be downloaded, the others are left out with a warning.
 }
 \description{
 Extracts global climate data from the WorldClim 2.1 database for
@@ -52,6 +54,9 @@ my_sites <- data.frame(
 # Extract bioclimatic variables (10 minutes resolution: smallest download)
 clim_data <- extractWCdata(my_sites, long = "lon", lat = "lat", var = "bio",
                            res = 10, path = tempdir())
+
+# NULL if the WorldClim server is unavailable
+if (!is.null(clim_data)) head(clim_data)
 }
 }
 \author{

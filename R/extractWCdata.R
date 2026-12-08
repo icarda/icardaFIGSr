@@ -17,7 +17,9 @@
 #'  asked whether to use the working directory; otherwise \code{tempdir()} is used,
 #'  and the files are deleted at the end of the R session.
 #' @return A \code{data.frame} merging the original \code{sites} data
-#'  with the extracted climatic variables.
+#'  with the extracted climatic variables. If the WorldClim server cannot be
+#'  reached, \code{NULL} is returned (invisibly) with a message; if only some
+#'  variables could be downloaded, the others are left out with a warning.
 #' @details The function uses the [geodata](https://cran.r-project.org/package=geodata)
 #'  package to download WorldClim 2.1 data
 #'  and [terra](https://cran.r-project.org/package=terra) for fast spatial extraction.
@@ -35,6 +37,9 @@
 #' # Extract bioclimatic variables (10 minutes resolution: smallest download)
 #' clim_data <- extractWCdata(my_sites, long = "lon", lat = "lat", var = "bio",
 #'                            res = 10, path = tempdir())
+#'
+#' # NULL if the WorldClim server is unavailable
+#' if (!is.null(clim_data)) head(clim_data)
 #' }
 #' @name extractWCdata
 #' @importFrom terra vect rast extract
@@ -90,20 +95,31 @@ extractWCdata <- function(sites, long, lat, var, res = 2.5, path = NULL) {
   # Convert to SpatVector once
   pts_spatial <- terra::vect(as.data.frame(sites), geom = c(long, lat), crs = "EPSG:4326")
 
-  # Download and stack rasters
+  # Download and stack rasters. When the server is unavailable,
+  # geodata::worldclim_global() returns NULL (with a message) instead of failing.
   clim_list <- lapply(var, function(v) {
     tryCatch(
       geodata::worldclim_global(var = v, res = res, path = path),
-      error = function(e) { 
-        warning("Failed to download variable: ", v)
-        return(NULL)
-      }
+      error = function(e) NULL
     )
   })
+  names(clim_list) <- var
 
-  # Remove NULLs and combine into one multi-layer SpatRaster
+  failed <- var[vapply(clim_list, is.null, logical(1))]
+  if (length(failed) == length(var)) {
+    message("WorldClim data could not be downloaded (the server may be ",
+            "unavailable or there is no internet connection). ",
+            "Please try again later. Returning NULL.")
+    return(invisible(NULL))
+  }
+  if (length(failed) > 0) {
+    warning("WorldClim data could not be downloaded for: ",
+            paste(failed, collapse = ", "),
+            ". These variables are not included in the result.", call. = FALSE)
+  }
+
+  # Combine into one multi-layer SpatRaster
   clim_list <- Filter(Negate(is.null), clim_list)
-  if (length(clim_list) == 0) return(NULL)
 
   full_stack <- terra::rast(clim_list)
 
