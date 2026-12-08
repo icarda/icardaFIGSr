@@ -30,28 +30,29 @@ This vignette lists the functions from the icardaFIGSr package used for retrievi
 
 `getAccessions()` returns the passport data of accessions for a specified crop or a list of accession numbers. The retrieved passport descriptors include:
 
-* **IG:** Accession number, the unique identifier for accessions within a genebank.
-* **Crop:** Crop name associated with the accession.
-* **Taxon name:** Scientific name of the sample composed of genus+species.
-* **Country:** 3-letter ISO 3166-1 code of the sample's country of origin.
+* **AccessionNumber:** Accession number, the unique identifier for accessions within a genebank.
+* **CropName:** Crop name associated with the accession.
+* **TaxonName:** Scientific name of the sample composed of genus+species.
+* **CountryOfOrigin:** 3-letter ISO 3166-1 code of the sample's country of origin.
 * **PopulationType:** Biological status of the sample.
 * **SiteCode:** Code identifying the specific site of collection.
 * **Longitude:** Longitude of the collecting site in decimal degrees format.
 * **Latitude:** Latitude of the collecting site in decimal degrees format.
 * **Altitude:** Altitude of the collecting site.
 * **Province:** Name of administrative division below the country level.
-* **ADM1:** First level administrative division in the country.
-* **SITE:** Locality where the sample was collected.
+* **Admin1stLevel:** First level administrative division in the country.
+* **Site:** Locality where the sample was collected.
 * **CollectionYear:** Year when the sample was collected.
 
 ### getTraits()
 
 `getTraits()` returns a dataframe for each specified crop describing the available traits ontologies. The dataframe includes:  
 
-* **Id:** A unique identifier for each trait associated with the crop.
+* **CROP_NAME:** A unique identifier for each trait associated with the crop.
+* **ID:** A unique identifier for each trait associated with the crop.
 * **Trait:** The trait name being measured or observed (e.g., 'Days to heading').
 * **Options:** Code-value pairs for coded traits (e.g., '1-Narrow; 2-Medium; 3-Large' for _flag leaf width_ trait).
-* **Field:** The abbreviated name of the trait.
+* **FieldName:** The abbreviated name of the trait.
 
 ### getTraitsData()
 
@@ -123,38 +124,41 @@ barley_accs <- getAccessions(crop = 'barley')
 getTraits(crop = 'barley')
 
 # Pick the traitID of the trait of interest from the output of getTraits (e.g. Awn roughness has traitID=83 for barley), and then get the trait observations
-getTraitsData(IG = barley_accs$IG, traitID = 83)
+getTraitsData(IG = barley_accs$AccessionNumber, traitID = 83)
 
 # To get data for many traits at once, e.g. Awn roughness (traitID=83), Plant height (traitID=93) and Days to heading (traitID=89)
 # Define the traits of interest
 traits <- c(83,93,89)
+
 # Initialize an empty list to store the results
 Barley_Accessions_Traits <- list()
 
-# Loop through each TraitID
-for (trait_id in 1:length(traits)){
-  # Extract trait data for the current TraitID
-  trait_data <- getTraitsData(IG = barley_accs$IG,
-                                traitID = traits[trait_id])
-
-  if(nrow(trait_data)<1){
+for (i in seq_along(traits)) {
+  current_trait <- traits[i]
+  
+  trait_data <- getTraitsData(
+    IG = barley_accs$AccessionNumber,
+    traitID = current_trait
+  )
+  
+  if (is.null(trait_data) || nrow(trait_data) < 1) {
     next
   }
-
-  # Check if the trait_data contains 'IG', 'YEAR' and a trait-specific 
-  if (all(c("IG", "YEAR") %in% colnames(trait_data))){
-    # Extract 'IG', 'YEAR', and the last column (trait-specific column)
-    last_col <- colnames(trait_data)[ncol(trait_data)]
-    trait_data <- trait_data[ ,c("IG","YEAR", last_col)]
+  
+  cols <- names(trait_data)
+  if (all(c("AccessionNumber", "YEAR") %in% cols) && length(cols) >= 3) {
+    trait_name <- cols[length(cols)]
     
-    # Add Trait_name column
-    trait_data$Trait_name <- last_col
+    out_df <- trait_data |>
+      transmute(
+        AccessionNumber = as.character(AccessionNumber),
+        Year = as.integer(YEAR),
+        Trait_value = as.character(.data[[trait_name]]),
+        Trait_name = as.character(trait_name)
+      )
     
-    # Rename trait_value
-    colnames(trait_data) <- c("IG","Year","Trait_value","Trait_name")
+    Barley_Accessions_Traits[[as.character(current_trait)]] <- out_df
   }
-  # Store the result in the list
-  Barley_Accessions_Traits[[as.character(trait_id)]] <- trait_data
 }
 
 # Bind all datasets together (converting a list into a dataframe)
@@ -219,7 +223,7 @@ data(durumDaily)
 Sites <- levels(as.factor(durumDaily$site_code))
 
 # Get growth period for durum wheat with specified temperature range
-growth <- icardaFIGSr::getGrowthPeriod(sitecode = Sites,
+growth <- getGrowthPeriod(sitecode = Sites,
                               crop = 'Durum wheat', base = 0,
                               max = 35, gdd = TRUE)
 
