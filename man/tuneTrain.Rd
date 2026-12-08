@@ -53,7 +53,15 @@ Default: \code{c("center", "scale")}.}
 (One-vs-Rest for a multiclass target). For a binary target, defaults to the first class.
 Default: \code{NULL}.}
 
-\item{imbalanceMethod}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} Character. Subsampling method ("up" or "down"). Default: \code{NULL}.}
+\item{imbalanceMethod}{Character. Subsampling method for imbalanced classes
+(classification only), applied by \code{caret} to the training data within each
+resampling fold and before fitting the final model; the validation folds and the
+test set are never subsampled, so their results are not biased. One of
+\code{"up"} (randomly duplicate observations of the smaller classes),
+\code{"down"} (randomly drop observations of the larger classes),
+\code{"smote"} (synthetic observations of the smaller classes; needs the
+\pkg{themis} package) or \code{"rose"} (synthetic observations; needs the
+\pkg{ROSE} package, binary targets only). Default: \code{NULL} (no subsampling).}
 
 \item{metric}{Character. The cross-validation metric used to choose the tuning
 parameters, in both the coarse and the refined search.

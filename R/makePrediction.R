@@ -253,7 +253,8 @@ makePrediction <- function(newdata, y = NULL, positive = NULL, model, scale = FA
 
 
 #' @title Variable Importance and Predictions
-#' @description `varimpPred` calculates variable importance and makes predictions. It returns a list containing a data frame of variable importance scores, predictions or class probabilities, and corresponding plots.
+#' @description `r lifecycle::badge("deprecated")`
+#' `varimpPred` calculates variable importance and makes predictions. It returns a list containing a data frame of variable importance scores, predictions or class probabilities, and corresponding plots.
 #' @param newdata A data frame. The test dataset.
 #' @param y A character string. The name of the target variable.
 #' @param positive A character string. The positive class for the target variable if `y` is a factor. Default: `NULL`.

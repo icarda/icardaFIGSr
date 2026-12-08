@@ -51,7 +51,9 @@ Suggests:
     MLmetrics,
     randomForest,
     rmarkdown,
-    testthat
+    testthat,
+    ROSE,
+    themis
 VignetteBuilder: 
     knitr
 BuildVignettes: true

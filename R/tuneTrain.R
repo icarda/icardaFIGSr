@@ -21,7 +21,15 @@
 #' @param positive Character. The positive class used for the ROC curve and AUC
 #'  (One-vs-Rest for a multiclass target). For a binary target, defaults to the first class.
 #'  Default: \code{NULL}.
-#' @param imbalanceMethod `r lifecycle::badge("experimental")` Character. Subsampling method ("up" or "down"). Default: \code{NULL}.
+#' @param imbalanceMethod Character. Subsampling method for imbalanced classes
+#'  (classification only), applied by \code{caret} to the training data within each
+#'  resampling fold and before fitting the final model; the validation folds and the
+#'  test set are never subsampled, so their results are not biased. One of
+#'  \code{"up"} (randomly duplicate observations of the smaller classes),
+#'  \code{"down"} (randomly drop observations of the larger classes),
+#'  \code{"smote"} (synthetic observations of the smaller classes; needs the
+#'  \pkg{themis} package) or \code{"rose"} (synthetic observations; needs the
+#'  \pkg{ROSE} package, binary targets only). Default: \code{NULL} (no subsampling).
 #' @param metric Character. The cross-validation metric used to choose the tuning
 #'  parameters, in both the coarse and the refined search.
 #'  For classification: \code{"Accuracy"}, \code{"Kappa"}, \code{"BalancedAccuracy"} or
@@ -196,14 +204,8 @@ tuneTrain <- function(data, y, p = 0.7,
   set.seed(seed)
   
   # Determine if classification or regression
-  if (is.factor(data[[y]])) {
-    subsampling <- imbalanceMethod
-    classProbs <- TRUE
-  }
-  else {
-    subsampling <- NULL
-    classProbs <- FALSE
-  }
+  classProbs <- is.factor(data[[y]])
+  subsampling <- .check_imbalance(imbalanceMethod, is.factor(data[[y]]), nlevels(data[[y]]))
 
   # Data splitting
   trainIndex <- caret::createDataPartition(y = data[[y]], p = p, list = FALSE)
@@ -265,6 +267,31 @@ tuneTrain <- function(data, y, p = 0.7,
   return(.evaluate_model(train.mod, tune.mod, testx, testy, data.train,
                          data.test, positive, name_map))
   
+}
+
+# Internal helper: validate imbalanceMethod, returned as caret's 'sampling' value.
+.check_imbalance <- function(imbalanceMethod, is_class, n_classes) {
+  if (is.null(imbalanceMethod)) return(NULL)
+  allowed <- c("up", "down", "smote", "rose")
+  if (!is.character(imbalanceMethod) || base::length(imbalanceMethod) != 1 ||
+      !imbalanceMethod %in% allowed) {
+    stop("'imbalanceMethod' must be NULL or one of: ", paste0("'", allowed, "'", collapse = ", "), ".")
+  }
+  if (!is_class) {
+    warning("'imbalanceMethod' only applies to classification: ignored for a numeric 'y'.",
+            call. = FALSE)
+    return(NULL)
+  }
+  pkg <- switch(imbalanceMethod, smote = "themis", rose = "ROSE", NULL)
+  if (!is.null(pkg) && !requireNamespace(pkg, quietly = TRUE)) {
+    stop("imbalanceMethod = '", imbalanceMethod, "' needs the '", pkg,
+         "' package: install it with install.packages(\"", pkg, "\").")
+  }
+  if (imbalanceMethod == "rose" && n_classes != 2) {
+    stop("imbalanceMethod = 'rose' only works for a binary target; ",
+         "use 'up', 'down' or 'smote' for ", n_classes, " classes.")
+  }
+  imbalanceMethod
 }
 
 # Internal helper shared by tuneTrain() and modelingSummary(): name of a metric in
