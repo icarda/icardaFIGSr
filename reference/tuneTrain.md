@@ -87,8 +87,15 @@ tuneTrain(
 
 - imbalanceMethod:
 
-  **\[experimental\]** Character. Subsampling method ("up" or "down").
-  Default: `NULL`.
+  Character. Subsampling method for imbalanced classes (classification
+  only), applied by `caret` to the training data within each resampling
+  fold and before fitting the final model; the validation folds and the
+  test set are never subsampled, so their results are not biased. One of
+  `"up"` (randomly duplicate observations of the smaller classes),
+  `"down"` (randomly drop observations of the larger classes), `"smote"`
+  (synthetic observations of the smaller classes; needs the themis
+  package) or `"rose"` (synthetic observations; needs the ROSE package,
+  binary targets only). Default: `NULL` (no subsampling).
 
 - metric:
 

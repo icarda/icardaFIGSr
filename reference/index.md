@@ -58,4 +58,4 @@ See each help page for the recommended replacement.
 - [`getMetricsPCA()`](https://icarda.github.io/icardaFIGSr/reference/getMetricsPCA.md)
   **\[deprecated\]** : Performance Measures with PCA pre-processing
 - [`varimpPred()`](https://icarda.github.io/icardaFIGSr/reference/varimpPred.md)
-  : Variable Importance and Predictions
+  **\[deprecated\]** : Variable Importance and Predictions

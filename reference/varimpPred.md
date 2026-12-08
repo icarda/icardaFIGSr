@@ -1,8 +1,9 @@
 # Variable Importance and Predictions
 
-`varimpPred` calculates variable importance and makes predictions. It
-returns a list containing a data frame of variable importance scores,
-predictions or class probabilities, and corresponding plots.
+**\[deprecated\]** `varimpPred` calculates variable importance and makes
+predictions. It returns a list containing a data frame of variable
+importance scores, predictions or class probabilities, and corresponding
+plots.
 
 ## Usage
 
