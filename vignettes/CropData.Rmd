@@ -79,7 +79,7 @@ getCrops()
 # Get all the cultivated barley accessions and their basic passport data
 getAccessions(crop = 'barley')
 
-# Include other identifiers to the output 
+# Include other identifiers in the output 
 getAccessions(crop = 'barley', other_id = TRUE)
 
 # Get only available accessions for distribution for barley
