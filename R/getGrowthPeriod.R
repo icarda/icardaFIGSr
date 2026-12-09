@@ -1,6 +1,6 @@
 
 #' @title Calculating Growing Degree Days and Lengths of Growth Stages for Various Crops
-#'  Using Onset Data from ICARDA's Genebank Database
+#'  Using Onset Data from ICARDA's Genebank Repository
 #' @description Calculates growing degree days (GDD) as well as cumulative GDD,
 #'  and returns a list of various data frames based on specified arguments.
 #' @param sitecode Vector with names of sites from which to extract onset data.

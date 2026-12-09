@@ -3,7 +3,7 @@
 \name{getGrowthPeriod}
 \alias{getGrowthPeriod}
 \title{Calculating Growing Degree Days and Lengths of Growth Stages for Various Crops
-Using Onset Data from ICARDA's Genebank Database}
+Using Onset Data from ICARDA's Genebank Repository}
 \usage{
 getGrowthPeriod(sitecode, crop, base, max, gdd = FALSE)
 }

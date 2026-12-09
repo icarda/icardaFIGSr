@@ -1,5 +1,5 @@
 #' @title Extracting Daily Climatic Variables Based on Onset of Planting
-#' @description Extracts daily values of climatic variables from ICARDA data based on Onset of Planting.
+#' @description Extracts daily values of climatic variables from ICARDA genebank repository based on Onset of Planting.
 #'  It returns a list based on specified climatic variables.
 #'  Each variable will have 365 values for each day of the (onset) year beginning with planting day.
 #' @param sites Names of sites from which to extract data.

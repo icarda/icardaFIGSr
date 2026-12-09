@@ -28,7 +28,7 @@ and the second one with phenological variables and number of day in calendar yea
 when each occurs at the sites specified in \code{sites}.
 }
 \description{
-Extracts daily values of climatic variables from ICARDA data based on Onset of Planting.
+Extracts daily values of climatic variables from ICARDA genebank repository based on Onset of Planting.
 It returns a list based on specified climatic variables.
 Each variable will have 365 values for each day of the (onset) year beginning with planting day.
 }

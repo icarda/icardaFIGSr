@@ -22,7 +22,7 @@ knitr::opts_chunk$set(
 
 ## getDaily()
 
-`getDaily()` retrieves daily climate Data from ICARDA Genebank database given a vector of `site_codes` and a vector of `climate variables` among possible choices. This example demonstrates how to use the function to retrieve average daily temperature (tavg) for a subset of sites.
+`getDaily()` retrieves daily climate data from ICARDA Genebank data server given a vector of `site_codes` and a vector of `climate variables` among possible choices. This example demonstrates how to use the function to retrieve average daily temperature (tavg) for a subset of sites.
 
 ```r
 library(icardaFIGSr)
