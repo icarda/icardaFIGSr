@@ -113,11 +113,22 @@ and <a href="https://cran.r-project.org/package=terra" class="external-link">ter
 <span class="r-in"><span><span class="co"># Extract bioclimatic variables (10 minutes resolution: smallest download)</span></span></span>
 <span class="r-in"><span><span class="va">clim_data</span> <span class="op">&lt;-</span> <span class="fu">extractWCdata</span><span class="op">(</span><span class="va">my_sites</span>, long <span class="op">=</span> <span class="st">"lon"</span>, lat <span class="op">=</span> <span class="st">"lat"</span>, var <span class="op">=</span> <span class="st">"bio"</span>,</span></span>
 <span class="r-in"><span>                           res <span class="op">=</span> <span class="fl">10</span>, path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> The geodata server seems to be temporary out of service. Please try again later. </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> WorldClim data could not be downloaded (the server may be unavailable or there is no internet connection). Please try again later. Returning NULL.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Cached as: /tmp/RtmpwCzE1A/climate/wc2.1_10m//wc2.1_10m_bio.zip</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># NULL if the WorldClim server is unavailable</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">clim_data</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">clim_data</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   site_id lon lat     bio_1     bio_2    bio_3     bio_4    bio_5     bio_6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       1 -16  25        NA        NA       NA        NA       NA        NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       2  50  40 14.558886  5.140062 20.13007  750.8076 28.49550   2.96125</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       3 115  59 -8.092594 10.874146 20.30814 1566.1106 21.16575 -32.38000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      bio_7    bio_8     bio_9   bio_10    bio_11 bio_12 bio_13 bio_14   bio_15</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       NA       NA        NA       NA        NA     NA     NA     NA       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 25.53425 12.49104  23.74346 24.05704   5.65225    277     43      4 48.69614</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 53.54575 11.89388 -24.15313 11.89388 -26.79671    493     97     12 72.69507</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   bio_16 bio_17 bio_18 bio_19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    111     22     33     82</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    260     42    260     48</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

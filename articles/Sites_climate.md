@@ -3,7 +3,7 @@
 ## getDaily()
 
 [`getDaily()`](https://icarda.github.io/icardaFIGSr/reference/getDaily.md)
-retrieves daily climate Data from ICARDA Genebank database given a
+retrieves daily climate data from ICARDA Genebank data server given a
 vector of `site_codes` and a vector of `climate variables` among
 possible choices. This example demonstrates how to use the function to
 retrieve average daily temperature (tavg) for a subset of sites.

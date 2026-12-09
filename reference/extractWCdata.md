@@ -79,10 +79,21 @@ my_sites <- data.frame(
 # Extract bioclimatic variables (10 minutes resolution: smallest download)
 clim_data <- extractWCdata(my_sites, long = "lon", lat = "lat", var = "bio",
                            res = 10, path = tempdir())
-#> The geodata server seems to be temporary out of service. Please try again later. 
-#> WorldClim data could not be downloaded (the server may be unavailable or there is no internet connection). Please try again later. Returning NULL.
+#> Cached as: /tmp/RtmpwCzE1A/climate/wc2.1_10m//wc2.1_10m_bio.zip
 
 # NULL if the WorldClim server is unavailable
 if (!is.null(clim_data)) head(clim_data)
+#>   site_id lon lat     bio_1     bio_2    bio_3     bio_4    bio_5     bio_6
+#> 1       1 -16  25        NA        NA       NA        NA       NA        NA
+#> 2       2  50  40 14.558886  5.140062 20.13007  750.8076 28.49550   2.96125
+#> 3       3 115  59 -8.092594 10.874146 20.30814 1566.1106 21.16575 -32.38000
+#>      bio_7    bio_8     bio_9   bio_10    bio_11 bio_12 bio_13 bio_14   bio_15
+#> 1       NA       NA        NA       NA        NA     NA     NA     NA       NA
+#> 2 25.53425 12.49104  23.74346 24.05704   5.65225    277     43      4 48.69614
+#> 3 53.54575 11.89388 -24.15313 11.89388 -26.79671    493     97     12 72.69507
+#>   bio_16 bio_17 bio_18 bio_19
+#> 1     NA     NA     NA     NA
+#> 2    111     22     33     82
+#> 3    260     42    260     48
 # }
 ```

@@ -31,7 +31,7 @@
   : Extracting Daily Climatic Variables Based on Onset of Planting
 - [`getGrowthPeriod()`](https://icarda.github.io/icardaFIGSr/reference/getGrowthPeriod.md)
   : Calculating Growing Degree Days and Lengths of Growth Stages for
-  Various Crops Using Onset Data from ICARDA's Genebank Database
+  Various Crops Using Onset Data from ICARDA's Genebank Repository
 - [`getDaily()`](https://icarda.github.io/icardaFIGSr/reference/getDaily.md)
   : Extracting Daily Climatic Variables
 - [`extractWCdata()`](https://icarda.github.io/icardaFIGSr/reference/extractWCdata.md)
